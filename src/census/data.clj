@@ -8,7 +8,8 @@
             [clojure.core.protocols :as protocols]
             [clojure.data.json :as json]
             [clojure.string :as str])
-  (:import (clojure.lang ExceptionInfo IReduceInit)))
+  (:import (clojure.lang ExceptionInfo IReduceInit PersistentQueue)
+           (java.util.concurrent Callable ExecutorService Executors Future ThreadFactory)))
 
 (def ^:private max-variables
   "The API's own cap on one get list. The for and in predicates do not count
@@ -386,7 +387,7 @@
                                      within                      (assoc :within within)
                                      (some? (:validate request)) (assoc :validate (:validate request))))
         column (peek (:census/components plan))
-        _      (vswap! sent inc)
+        _      (swap! sent inc)
         chunk  (fetch-chunk fetcher path plan [enumeration-variable] false)]
     (if (= :no-rows (:outcome chunk))
       {:values [] :uri (:uri chunk)}
@@ -451,7 +452,7 @@
   another and the stitch joins them on the columns the server added."
   [{:keys [fetcher path gets descriptive?]} plan sent]
   (let [fetched (reduce (fn [acc chunk-gets]
-                          (vswap! sent inc)
+                          (swap! sent inc)
                           (let [r (fetch-chunk fetcher path plan chunk-gets descriptive?)]
                             (cond-> (conj acc r)
                               (= :no-rows (:outcome r)) reduced)))
@@ -461,6 +462,94 @@
     (if (some #(= :no-rows (:outcome %)) fetched)
       {:outcome :no-rows :uri uri}
       (assoc (-> (stitch fetched) (with-geoid plan)) :outcome :rows :uri uri))))
+
+;; ---------------------------------------------------------------------------
+;; The geography chunks in flight
+
+(def ^:private default-concurrency
+  "How many geography chunk requests are in flight for a fetcher naming no bound,
+  which is the bound `census.client/client` sets."
+  4)
+
+(defn- concurrency
+  "Returns the bound one execution reads off its fetcher, at one request in flight
+  or more."
+  [fetcher]
+  (max 1 (long (or (:census/concurrency fetcher) default-concurrency))))
+
+(defn- chunk-pool
+  "Returns an executor of at most n daemon threads. The threads are daemons so a
+  consumer's own program ends when its work does: `clojure.core/future` would run
+  these on the agent send-off pool, whose threads are not daemons and whose
+  keepalive holds a JVM open for a minute after the fold has returned."
+  ^ExecutorService [n]
+  (Executors/newFixedThreadPool
+   n
+   (reify ThreadFactory
+     (newThread [_ r]
+       (doto (Thread. ^Runnable r "census-chunk")
+         (.setDaemon true))))))
+
+(defn- in-flight
+  "Starts one geography chunk's requests on a pool thread and returns a Future of
+  that chunk, or of what it threw. The Throwable is carried rather than thrown, so
+  that the thread reducing throws the chunk's own exception and not one wrapping
+  it."
+  ^Future [^ExecutorService pool prepared plan sent]
+  (.submit pool ^Callable (fn [] (try {:chunk (fetch-geography prepared plan sent)}
+                                      (catch Throwable t {:threw t})))))
+
+(defn- chunk-of
+  [^Future fut]
+  (let [{:keys [chunk threw]} (.get fut)]
+    (if threw (throw threw) chunk)))
+
+(defn- reduce-chunks
+  "Reduces step over one execution's geography chunks and returns the
+  accumulator, keeping at most n of their requests in flight. step takes the
+  accumulator and one chunk, and answers `reduced` to stop.
+
+  A chunk reaches step in the order its plan was enumerated in however the
+  requests complete, so the rows of a fold do not turn on which request answered
+  first. The bound bounds the footprint with the parallelism, because n requests
+  in flight are n chunks held.
+
+  A step answering `reduced`, and a chunk or a step that throws, cancels every
+  request still in flight and sends none of the plans behind them: a fold that
+  stops at the first row has sent at most as many requests as the bound. A fold
+  that stops later has had a refill submitted for each chunk it consumed, so a
+  few of those can reach the wire as the cancellation runs."
+  [n prepared sent plans step init]
+  (if (or (= 1 n) (nil? (next plans)))
+    (loop [plans (seq plans) acc init]
+      (if plans
+        (let [acc (step acc (fetch-geography prepared (first plans) sent))]
+          (if (reduced? acc) @acc (recur (next plans) acc)))
+        acc))
+    (let [pool    (chunk-pool n)
+          pending (volatile! PersistentQueue/EMPTY)
+          hold!   (fn [q] (vreset! pending q) q)
+          start   (fn [q plan] (hold! (conj q (in-flight pool prepared plan sent))))]
+      (try
+        (loop [queue   (reduce start PersistentQueue/EMPTY (take n plans))
+               waiting (seq (drop n plans))
+               acc     init]
+          (if-let [fut (peek queue)]
+            ;; The head is awaited before its slot is filled, so the bound holds,
+            ;; and the slot is filled after step rather than before it, so a step
+            ;; that stops has sent nothing beyond what was already in flight.
+            (let [chunk (chunk-of fut)
+                  queue (hold! (pop queue))
+                  acc   (step acc chunk)]
+              (if (reduced? acc)
+                @acc
+                (recur (cond-> queue waiting (start (first waiting)))
+                       (next waiting)
+                       acc)))
+            acc))
+        (finally
+          (run! (fn [^Future f] (.cancel f true)) @pending)
+          (.shutdownNow pool))))))
 
 (defn- absent!
   [uri plan request sent]
@@ -484,7 +573,7 @@
                   " request per parent.")
              #:census{:chunk-by (:chunk-by request) :request request}))
   (let [{:keys [plan] :as prepared} (prepare fetcher dataset request)
-        sent  (volatile! 0)
+        sent  (atom 0)
         chunk (fetch-geography prepared plan sent)
         base  #:census{:requests @sent
                        :uri      (:uri chunk)
@@ -527,35 +616,35 @@
   (reify IReduceInit
     (reduce [_ f init]
       (let [{:keys [request plan] :as prepared} (prepare fetcher dataset request)
-            sent                (volatile! 0)
+            sent                (atom 0)
             {:keys [plans uri]} (geography-plans prepared sent)
-            nav                 (navigator (context prepared))]
-        (loop [plans (seq plans) acc init rows? false seen uri]
-          (if plans
-            (let [chunk (fetch-geography prepared (first plans) sent)
-                  seen  (or seen (:uri chunk))]
-              (if (= :no-rows (:outcome chunk))
-                (recur (next plans) acc rows? seen)
-                (let [build (row-builder request (:columns chunk))
-                      acc   (reduce-rows f acc (map #(navigable (build %) nav) (:rows chunk)))]
-                  (if (reduced? acc)
-                    (do (when outcome! (outcome! :rows))
-                        @acc)
-                    (recur (next plans) acc true seen)))))
-            (if rows?
-              (do (when outcome! (outcome! :rows))
-                  acc)
-              (do (when outcome! (outcome! :no-rows))
-                  (if (= :nil (:on-absent request :throw))
-                    acc
-                    (absent! seen plan request @sent))))))))))
+            nav                 (navigator (context prepared))
+            seen                (volatile! uri)
+            rows?               (volatile! false)
+            ;; A chunk's rows are built and reduced here, on the thread that is
+            ;; reducing, so no row of a chunk the fold never reaches is built.
+            step                (fn [acc chunk]
+                                  (vswap! seen #(or % (:uri chunk)))
+                                  (if (= :no-rows (:outcome chunk))
+                                    acc
+                                    (let [build (row-builder request (:columns chunk))]
+                                      (vreset! rows? true)
+                                      (reduce-rows f acc (map #(navigable (build %) nav)
+                                                              (:rows chunk))))))
+            acc                 (reduce-chunks (concurrency fetcher) prepared sent plans step init)]
+        (if @rows?
+          (do (when outcome! (outcome! :rows))
+              acc)
+          (do (when outcome! (outcome! :no-rows))
+              (if (= :nil (:on-absent request :throw))
+                acc
+                (absent! @seen plan request @sent))))))))
 
 (defn reducible
   "Returns an `IReduceInit` over one request's rows as maps, which is the
   primitive the other two calls are built on. Nothing is sent until it is
   reduced, and a geography chunk's rows reach the step function as that chunk
-  arrives, so one chunk is held at a time and a fold over a deep geography never
-  holds the result.
+  arrives, so a fold over a deep geography never holds the result.
 
   A row is keyed by the API's own column names as Strings, or as :builder-fn
   says, and carries datafy and nav in its metadata, where nav fetches on the
@@ -569,6 +658,15 @@
   chain, a parent :within already pins, and :chunk-by on a verbatim :census/for
   or :census/ucgid request are each refused before a data request is sent.
   Nothing splits a query that does not ask to be split.
+
+  The client's :census/concurrency bounds how many of those chunk requests are in
+  flight, at four by default, and it bounds the footprint with them: a fold holds
+  as many chunks as the bound keeps in flight, so one chunk at a time is a bound
+  of one. The rows keep the order the chunks were enumerated in however the
+  requests complete. A fold that stops early stops the chunks behind the ones
+  already in flight, so (take 1) over a split query sends at most as many
+  requests as the bound. A chunk that throws throws its own exception on the thread reducing, and
+  whatever is still in flight behind it is canceled.
 
   A chunk the API answered 204 for contributes no rows and stops nothing.
   Throws where every chunk answered 204, which is what a geography absent from

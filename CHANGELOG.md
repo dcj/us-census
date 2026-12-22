@@ -14,6 +14,7 @@ Where an entry states a figure about the Census API or its metadata it carries t
 ### Added
 
 - **`:chunk-by` splits a deep geography**, naming a parent level, and `census.data/reducible` then issues one request per chunk and hands each chunk's rows over as it arrives. A parent named as `"*"` is every one of them, which is how a statewide block group query is reached. Measured 2026-12-21 over 600,000 rows with a counting fold: 30 MB held and released per chunk, against 343 MB held for the whole fold without it.
+- **The client's `:concurrency` bounds the chunk requests in flight**, at 4 by default, so it bounds the footprint with the parallelism: a fold holds as many geography chunks as the bound keeps requests in flight, and one at a bound of 1. Chunks reach the fold in the order they were enumerated whatever order their requests complete in. A step function that stops, and a chunk that throws, cancels what is still in flight, so `(take 1)` over a split query sends at most as many chunk requests as the bound.
 
 ### Fixed
 

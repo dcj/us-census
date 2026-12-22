@@ -157,10 +157,12 @@
 
    opts: :key (a String, else CENSUS_API_KEY, else none; false holds none
    whatever the environment says), :cache (nil, a path String or java.io.File,
-   or false), :retry (merged over the default policy), :concurrency, :base-uri,
-   :http-client. The key is held in a zero-argument closure under :census/key, so
-   printing the client or putting it in ex-data reveals nothing; read it with
-   key-of. The HttpClient follows no redirect."
+   or false), :retry (merged over the default policy), :concurrency (how many
+   geography chunk requests `census.data/reducible` keeps in flight, and so how
+   many chunks a fold over a split query holds), :base-uri, :http-client. The key
+   is held in a zero-argument closure under :census/key, so printing the client or
+   putting it in ex-data reveals nothing; read it with key-of. The HttpClient
+   follows no redirect."
   ([] (client {}))
   ([{api-key    :key
      cache-spec :cache

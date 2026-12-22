@@ -10,7 +10,8 @@
             [clojure.test :refer [deftest is testing]]
             [clojure.walk :as walk])
   (:import (clojure.lang ExceptionInfo IReduceInit)
-           (java.time LocalDate)))
+           (java.time LocalDate)
+           (java.util.concurrent CountDownLatch TimeUnit)))
 
 (def ^:private pl #:census{:dataset "dec/pl" :vintage 2020})
 (def ^:private acs5 #:census{:dataset "acs/acs5" :vintage 2023})
@@ -365,34 +366,50 @@
          split-counties)))
 
 (defn- split-body
-  "One county's tracts over whatever get list arrived, each value naming its own
-  variable and its own tract, so a recombination by position cannot pass."
-  [gets county reverse?]
+  "The tracts of each county named, over whatever get list arrived, each value
+  naming its own variable and its own tract, so a recombination by position
+  cannot pass."
+  [gets counties reverse?]
   (json/write-str
    (into [(into (vec gets) ["state" "county" "tract"])]
-         (map (fn [tract]
-                (into (mapv #(str % "-" split-state county tract) gets)
-                      [split-state county tract])))
-         (cond-> split-tracts reverse? rseq))))
+         (for [county counties
+               tract  (cond-> split-tracts reverse? rseq)]
+           (into (mapv #(str % "-" split-state county tract) gets)
+                 [split-state county tract])))))
 
 (defn- county-of
   "Returns the county code an `in` predicate pins."
   [in-pred]
   (second (re-find #"county:(\S+)" (str in-pred))))
 
+(def ^:private serial
+  "What a client built with {:concurrency 1} carries: one geography chunk request
+  in flight, which is the interleaving a test of the chunk-by-chunk handover
+  asserts."
+  #:census{:concurrency 1})
+
+(def ^:private bounds
+  "The bounds every test of the bound runs under: the serial case, one below the
+  chunk count and one above it."
+  [1 2 4])
+
 (defn- split-fetcher
   "Returns [log fetcher] over one state whose counties each serve their own
-  tracts: a county request enumerates them, and a tract request answers one
-  county's rows over whatever get list arrived. Every variable chunk after a
-  county's first serves its rows reversed, so a stitch by position cannot pass.
-  `absent` names the counties that answer 204. The log carries one entry per data
-  request, in the order they were sent."
-  ([] (split-fetcher #{}))
-  ([absent]
+  tracts: a county request enumerates them, a tract request pinned to a county
+  answers that county's rows over whatever get list arrived, and an unpinned one
+  answers every county's, which is the query a split replaces. Every variable
+  chunk after an `in` predicate's first serves its rows reversed, so a stitch by
+  position cannot pass. `absent` names the counties that answer 204, and `base`
+  is merged into the fetcher, which is how a test pins the concurrency bound. The
+  log carries one entry per data request, in the order they were sent."
+  ([] (split-fetcher #{} {}))
+  ([absent] (split-fetcher absent {}))
+  ([absent base]
    (let [log    (atom [])
          chunks (atom {})]
      [log
       (helper/fetcher
+       base
        (fn [{:census/keys [path query]}]
          (if (str/ends-with? path "geography.json")
            (ok-fixture "dec-pl-2020-geography.json")
@@ -401,11 +418,55 @@
              (swap! log conj {:for (get query "for") :in in :get gets})
              (if (= "county:*" (get query "for"))
                (ok (enumeration-body))
-               (let [county (county-of in)]
-                 (if (contains? absent county)
+               (let [county   (county-of in)
+                     counties (if county [county] split-counties)
+                     n        (get (swap! chunks update in (fnil inc 0)) in)]
+                 (if (every? absent counties)
                    no-rows
-                   (let [n (get (swap! chunks update county (fnil inc 0)) county)]
-                     (ok (split-body gets county (< 1 n)))))))))))])))
+                   (ok (split-body gets (remove absent counties) (< 1 n))))))))))])))
+
+(defn- gated-fetcher
+  "Returns [state fetcher] over the same state, where every tract request reports
+  itself in flight and then waits until `overlap` of them are, the last of which
+  opens the gate for all. That is what makes an overlap observable without a
+  clock: the first batch of requests one execution starts is the bound itself, so
+  the batch releases itself and nothing waits on timing. :peak is the most that
+  were ever in flight at one time and :sent is every county asked."
+  [overlap base]
+  (let [state (atom {:in-flight 0 :peak 0 :sent []})
+        gate  (CountDownLatch. 1)
+        enter (fn [county]
+                (let [{:keys [in-flight]}
+                      (swap! state (fn [{:keys [in-flight peak sent]}]
+                                     {:in-flight (inc in-flight)
+                                      :peak      (max peak (inc in-flight))
+                                      :sent      (conj sent county)}))]
+                  (when (<= overlap in-flight) (.countDown gate))))]
+    [state
+     (helper/fetcher
+      base
+      (fn [{:census/keys [path query]}]
+        (cond
+          (str/ends-with? path "geography.json") (ok-fixture "dec-pl-2020-geography.json")
+          (= "county:*" (get query "for"))       (ok (enumeration-body))
+          :else
+          (let [county (county-of (get query "in"))]
+            (try
+              (enter county)
+              ;; The timeout is a bound on a failing run and not a wait any
+              ;; passing run reaches: an execution that does not overlap leaves
+              ;; the peak below the bound and the assertion says so.
+              (.await gate 10 TimeUnit/SECONDS)
+              (ok (split-body (str/split (get query "get") #",") [county] false))
+              (finally
+                (swap! state update :in-flight dec)))))))]))
+
+(defn- counting-builder
+  "A :builder-fn counting the rows built, which happens on the thread reducing."
+  [built]
+  (fn [columns]
+    (let [build (data/string-keys columns)]
+      (fn [row] (swap! built inc) (build row)))))
 
 (defn- refusing-fetcher
   "A fetcher that fails the test if any request at all reaches it."
@@ -415,7 +476,7 @@
                                     #:census{:kind :sent :path (:census/path request)})))))
 
 (deftest reducible-hands-a-chunk-over-before-the-rest-of-the-query-is-sent
-  (let [[log f]  (split-fetcher)
+  (let [[log f]  (split-fetcher #{} serial)
         at-first (volatile! nil)
         counted  (reduce (fn [n row]
                            (when-not @at-first
@@ -431,8 +492,8 @@
       (is (= (inc enumeration-requests) (:sent @at-first)))
       (is (< (:sent @at-first) (count @log))))))
 
-(deftest one-geography-chunk-is-held-at-a-time
-  (let [[log f] (split-fetcher)
+(deftest one-geography-chunk-is-held-at-a-time-at-a-bound-of-one
+  (let [[log f] (split-fetcher #{} serial)
         seen    (atom [])]
     (reduce (fn [_ row] (swap! seen conj [(get row "county") (count @log)]) nil)
             nil
@@ -446,7 +507,7 @@
 
 (deftest a-geography-chunk-s-variable-chunks-are-all-sent-before-its-first-row
   (let [variables (mapv #(format "V%03d" %) (range 1 52))
-        [log f]   (split-fetcher)
+        [log f]   (split-fetcher #{} serial)
         at-first  (volatile! nil)
         rows      (into [] (map (fn [row]
                                   (when-not @at-first (vreset! at-first (count @log)))
@@ -462,13 +523,16 @@
         (is (= (str v "-" (get row "GEOID")) (get row v)))))))
 
 (deftest a-chunk-answering-204-contributes-no-rows-and-stops-nothing
-  (let [absent  (first split-counties)
-        [log f] (split-fetcher #{absent})
-        rows    (data/rows f pl split-request)]
-    (is (= (+ enumeration-requests (count split-counties)) (count @log))
-        "every county was still asked")
-    (is (= (set (rest split-counties)) (set (map #(get % "county") rows))))
-    (is (= (* (dec (count split-counties)) (count split-tracts)) (count rows)))))
+  (doseq [bound bounds]
+    (testing (str "at a bound of " bound)
+      (let [absent  (first split-counties)
+            [log f] (split-fetcher #{absent} #:census{:concurrency bound})
+            rows    (data/rows f pl split-request)]
+        (is (= (+ enumeration-requests (count split-counties)) (count @log))
+            "every county was still asked")
+        (is (= (rest split-counties) (distinct (map #(get % "county") rows)))
+            "and the counties that answered rows are in the order they were enumerated")
+        (is (= (* (dec (count split-counties)) (count split-tracts)) (count rows)))))))
 
 (deftest every-chunk-answering-204-is-the-no-rows-outcome
   (let [[_ f] (split-fetcher (set split-counties))
@@ -538,6 +602,110 @@
     (is (= :data (:census/kind (ex-data e))))
     (is (str/includes? (ex-message e) "census.data/reducible"))
     (is (str/includes? (ex-message e) "census.data/rows"))))
+
+;; ---------------------------------------------------------------------------
+;; The concurrency bound
+
+(deftest the-bound-is-how-many-chunk-requests-are-in-flight
+  (doseq [bound bounds]
+    (testing (str "at a bound of " bound)
+      (let [overlap   (min bound (count split-counties))
+            [state f] (gated-fetcher overlap #:census{:concurrency bound})
+            rows      (data/rows f pl split-request)]
+        (is (= overlap (:peak @state))
+            "the most in flight at once is the bound, or every chunk where there are fewer")
+        (is (= (< 1 bound) (< 1 (:peak @state)))
+            "a bound above one overlaps its requests and a bound of one does not")
+        (is (= (count split-counties) (count (:sent @state))) "every county was asked")
+        (is (= (* (count split-counties) (count split-tracts)) (count rows)))))))
+
+(deftest the-chunk-threads-are-daemons-and-the-pool-does-not-outlive-the-fold
+  (let [named?  (fn [^Thread t] (str/starts-with? (.getName t) "census-chunk"))
+        threads #(filterv named? (keys (Thread/getAllStackTraces)))
+        [_ f]   (split-fetcher #{} #:census{:concurrency 4})
+        rows    (data/rows f pl split-request)]
+    (is (seq rows))
+    (testing "a thread the fold started holds no JVM open: clojure.core/future would
+             run these on the agent send-off pool, whose threads are not daemons"
+      (is (every? #(.isDaemon ^Thread %) (threads))))
+    (testing "and the pool is shut down, so the threads it started are on their way out"
+      (is (not-any? #(= Thread$State/RUNNABLE (.getState ^Thread %)) (threads))))))
+
+(deftest every-bound-gives-the-same-rows-in-the-same-order
+  (let [unsplit  (data/rows (second (split-fetcher)) pl (dissoc split-request :chunk-by))
+        by-bound (mapv (fn [bound]
+                         (data/rows (second (split-fetcher #{} #:census{:concurrency bound}))
+                                    pl split-request))
+                       bounds)]
+    (is (= (* (count split-counties) (count split-tracts)) (count unsplit)))
+    (testing "a bound of one gives the rows of the query the split replaces, in that order"
+      (is (= unsplit (first by-bound))))
+    (testing "and every other bound gives those, because the chunks are consumed in plan order"
+      (is (apply = unsplit by-bound)))))
+
+(deftest a-chunk-that-throws-reaches-the-caller-and-the-rest-are-abandoned
+  (let [bound    2
+        failing  (first split-counties)
+        arrived  (CountDownLatch. 1)
+        blocked  (CountDownLatch. 1)
+        released (CountDownLatch. 1)
+        log      (atom [])
+        f (helper/fetcher
+           #:census{:concurrency bound}
+           (fn [{:census/keys [path query]}]
+             (cond
+               (str/ends-with? path "geography.json") (ok-fixture "dec-pl-2020-geography.json")
+               (= "county:*" (get query "for"))       (ok (enumeration-body))
+               :else
+               (let [county (county-of (get query "in"))]
+                 (swap! log conj county)
+                 (if (= failing county)
+                   ;; Answered only once the chunk behind it is in flight, so what
+                   ;; the reduce abandons is a request that had already started.
+                   (do (.await arrived 10 TimeUnit/SECONDS) not-found)
+                   (try
+                     (.countDown arrived)
+                     ;; Nothing opens this gate: only an interrupt leaves it, and
+                     ;; the timeout is a bound on a failing run.
+                     (.await blocked 10 TimeUnit/SECONDS)
+                     (ok (split-body (str/split (get query "get") #",") [county] false))
+                     (catch InterruptedException e
+                       (.countDown released)
+                       (throw e))))))))
+        e (is (thrown? ExceptionInfo (data/rows f pl split-request)))]
+    (testing "the chunk's own exception reaches the caller, not one wrapping it"
+      (is (= :not-found (:census/kind (ex-data e)))))
+    (testing "the chunk still in flight was canceled rather than left running"
+      (is (.await released 10 TimeUnit/SECONDS)))
+    (testing "and the chunks behind the bound were never sent"
+      (is (= bound (count @log)))
+      (is (= (set (take bound split-counties)) (set @log))))))
+
+(deftest reduced-sends-as-many-chunk-requests-as-the-bound-and-no-more
+  (doseq [bound bounds]
+    (testing (str "at a bound of " bound)
+      (let [overlap   (min bound (count split-counties))
+            [state f] (gated-fetcher overlap #:census{:concurrency bound})
+            rows      (into [] (take 1) (data/reducible f pl split-request))]
+        (is (= 1 (count rows)))
+        (is (= (first split-counties) (get (first rows) "county"))
+            "the first row is the first chunk's, whatever answered first")
+        (is (= overlap (count (:sent @state)))
+            "the requests already in flight went out and the chunks behind them did not")))))
+
+(deftest no-row-of-a-chunk-the-fold-never-reaches-is-built
+  (doseq [bound bounds]
+    (testing (str "at a bound of " bound)
+      (let [built   (atom 0)
+            overlap (min bound (count split-counties))
+            [state f] (gated-fetcher overlap #:census{:concurrency bound})
+            rows    (into [] (take 1)
+                          (data/reducible f pl (assoc split-request
+                                                      :builder-fn (counting-builder built))))]
+        (is (= 1 (count rows)))
+        (is (= overlap (count (:sent @state))) "the chunks the bound fetched ahead")
+        (is (<= 1 @built (count split-tracts))
+            "a row was built for the chunk the fold reached and for no chunk behind it")))))
 
 ;; ---------------------------------------------------------------------------
 ;; The margin of error expansion
