@@ -14,21 +14,21 @@ A Clojure library for obtaining US Census Bureau data: the Data API in full, the
 
 ## 2. Namespaces
 
-| namespace | holds | release |
-|---|---|---|
-| `census.client` | the one `HttpClient`, the key, the cache policy, the retry policy, the concurrency bound | 0.1.0 |
-| `census.geography` | the level registry keyed on `geoLevelDisplay`, `levels`, `resolve-level`, `plan`, `parse-geoid`, `parse-geoidfq` | 0.1.0 |
-| `census.schema` | the Malli schemas: the request contract, the metadata shapes as open schemas, the per-level `:within` schema compiled from `geography.json`, and the period as an interval or an instant | 0.1.0 |
-| `census.data` | `fetch`, `rows`, `reducible`, chunking and stitching, the row builders | 0.1.0 |
-| `census.catalog` | `data.json`, one dataset's entry, `vintages`, `latest`, `period` | 0.1.0 |
-| `census.variables` | `variables.json`, one variable, `groups.json`, one group, value domains under `values.item` | 0.1.0 |
-| `census.cache` | the three-state metadata cache | 0.1.0 |
-| `census.coerce` | sentinel-aware coercion and estimate/MOE pairing, as transducers | 0.1.0 |
-| `census.geometry` | TIGERweb service and layer resolution, GeoJSON, and a GEOID attach that reads no coordinate | 0.4.0 |
-| `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` | 0.5.0 |
-| `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath | 0.5.0 |
-| `census.interval` | the `com.dcj/util-time` and tick adapters, resolved the same way | 0.3.0 |
-| `census.relationship` | relationship-file URLs and the delimited reader | 0.6.0 |
+| namespace | holds |
+|---|---|
+| `census.client` | the one `HttpClient`, the key, the cache policy, the retry policy, the concurrency bound |
+| `census.geography` | the level registry keyed on `geoLevelDisplay`, `levels`, `resolve-level`, `plan`, `parse-geoid`, `parse-geoidfq` |
+| `census.schema` | the Malli schemas: the request contract, the metadata shapes as open schemas, the per-level `:within` schema compiled from `geography.json`, and the period as an interval or an instant |
+| `census.data` | `fetch`, `rows`, `reducible`, chunking and stitching, the row builders |
+| `census.catalog` | `data.json`, one dataset's entry, `vintages`, `latest`, `period` |
+| `census.variables` | `variables.json`, one variable, `groups.json`, one group, value domains under `values.item` |
+| `census.cache` | the three-state metadata cache |
+| `census.coerce` | sentinel-aware coercion and estimate/MOE pairing, as transducers |
+| `census.geometry` | TIGERweb service and layer resolution, GeoJSON, and a GEOID attach that reads no coordinate |
+| `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` |
+| `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath |
+| `census.interval` | the `com.dcj/util-time` and tick adapters, resolved the same way |
+| `census.relationship` | relationship-file URLs and the delimited reader |
 
 `census.dataset` and `census.interval` resolve their library at call time, so both load whether or not it is there and refuse by naming the coordinate when a call needs it. Nothing in the library requires either.
 
@@ -95,7 +95,7 @@ What a row navigates to is the thing the caller would otherwise go and look up b
 |---|---|
 | a geography component column, `"county"` | that level's entry in the dataset's `geography.json` |
 | a variable column, `"B19013_001E"` | that variable's definition, the 208-byte fetch |
-| the `GEOID` column | the parsed components, and in 0.4.0 the TIGERweb feature |
+| the `GEOID` column | the parsed components, and the TIGERweb feature |
 | the response map | its catalog entry, its level, its request plan |
 
 A caller who never calls `datafy` fetches nothing extra.
@@ -173,7 +173,7 @@ A caller asking `acs/acs5` for median income in 2023 is asking for a five-year a
 
 So `census.interval` converts a period to whichever interval the caller holds, resolved from the consumer's own classpath exactly as `census.dataset` resolves tablecloth: `as-util-interval` and `as-util-day` for `com.dcj/util-time`, `as-tick-interval` and `as-tick-bounds` for tick. A caller holding either gets that one's type in one call. Both appear in the `:test` alias and in neither `:deps`.
 
-The two differ in how they render the same extent, which the docstrings say: `util.time.interval/closed-date` keeps a period closed at both ends, and tick puts the end at the following midnight, so 2019-01-01 through 2023-12-31 arrives as `2019-01-01T00:00` to `2024-01-01T00:00` and covers the same days (measured 2026-12-22).
+The two differ in how they render the same extent. `util.time.interval/closed-date` keeps a period closed at both ends, and tick puts the end at the following midnight, so 2019-01-01 through 2023-12-31 arrives as `2019-01-01T00:00` to `2024-01-01T00:00` and covers the same days (measured 2026-12-22).
 
 **Whether a boundary vintage is sound is an Allen relation, not a yes or no.** A reference date `during` the period the data describes is a different situation from one that `precedes` it. `tick.alpha.interval` implements the thirteen relations over `LocalDate` endpoints, which is what a period carries.
 
@@ -187,7 +187,7 @@ The two differ in how they render the same extent, which the docstrings say: `ut
 
 The docstring says the relation is the question, because a caller who does not know to ask it is the one who joins 2023 estimates to 2010 boundaries without noticing.
 
-Interval bounds are closed at both ends and the schema says so, because an interval that is faithful sometimes and silently half-open otherwise is the hardest kind of wrong to find.
+Interval bounds are closed at both ends, and the schema says so.
 
 **A vintage is chosen from the catalog, never by arithmetic.** `acs/acs5` runs 2009 through 2024 and `acs/acs1` runs 2005 through 2025 with **no 2020 at all**, and `dec/pl` exists only for 2000, 2010 and 2020 (measured 2026-12-21). So last year is not a vintage, the latest of one product is not the latest of another, and a gap is real rather than an oversight. `census.catalog/vintages` returns what exists for an exact path and `latest` takes the maximum of those.
 
@@ -197,7 +197,7 @@ Interval bounds are closed at both ends and the schema says so, because an inter
 
 **The geography reference date is read, not assumed.** `2020/dec/pl` reports `2020-01-01` for county, tract and block group, and `2023/acs/acs5` reports `2023-01-01` for the same levels, so the registry carries the date the dataset itself claims rather than one inferred from the vintage. It is a `LocalDate` like the period's endpoints, so the comparison a caller actually makes, whether a boundary's reference date falls inside the period the data describes, is `(.isBefore ...)` on values they already hold rather than a parse they have to write. The answer is theirs to make: the library reports both and refuses nothing on their account.
 
-**A timeseries dataset has no vintage.** It carries no `c_vintage`, and its `time` is a required predicate declared in its own `variables.json` with a `datetime` sub-map saying which components it accepts. A timeseries request is a different request kind for that reason, validated from that declaration rather than from a hardcoded `time` key, and it is 0.6.0 work.
+**A timeseries dataset has no vintage.** It carries no `c_vintage`, and its `time` is a required predicate declared in its own `variables.json` with a `datetime` sub-map saying which components it accepts. A timeseries request is a different request kind for that reason, validated from that declaration rather than from a hardcoded `time` key.
 
 ## 6. The key
 
@@ -209,7 +209,7 @@ A data query without a key is a 302 to `missing_key.html` carrying `x-datawebapi
 
 ## 7. Caching
 
-`census.cache`, in 0.1.0 rather than as a later concession, with the cache location a parameter from the first release. tigris's three states, adapted to a JVM where a session is the natural unit:
+`census.cache`, with the cache location a parameter. tigris's three states, adapted to a JVM where a session is the natural unit:
 
 | `:cache` | behavior |
 |---|---|
@@ -229,10 +229,10 @@ The Census Data API serves no geometry at all. `geoinfo` serves `AREALAND`, `ARE
 
 The split is by competence. **This library knows where Census polygons live; it does not know what a polygon is.**
 
-| artifact | knows | release |
-|---|---|---|
-| `com.dcj/us-census` | TIGERweb service, group and layer resolution, URL construction, generalization, pagination. Returns GeoJSON as text or as Clojure data | 0.4.0 |
-| `com.dcj/us-census-geo` | parsing to JTS, conforming to a geospatial library's feature protocol, joining rows to features | when that library exists |
+| artifact | knows |
+|---|---|
+| `com.dcj/us-census` | TIGERweb service, group and layer resolution, URL construction, generalization, pagination. Returns GeoJSON as text or as Clojure data |
+| `com.dcj/us-census-geo` | parsing to JTS, conforming to a geospatial library's feature protocol, joining rows to features |
 
 Fetching a polygon is Census knowledge and belongs with the rest of it.
 
@@ -246,7 +246,7 @@ Fetching a polygon is Census knowledge and belongs with the rest of it.
 
 **No query response is cached.** No document TIGERweb serves carries a field to invalidate one on, and the manifests are held for the life of the client as the catalog documents are.
 
-In 0.4.0, with no geometry dependency:
+With no geometry dependency:
 
 - `census.geometry/geojson` returns the FeatureCollection as a String, for a consumer who will hand it to a library that parses GeoJSON text, so only one party pays a parse.
 - `census.geometry/features` returns it parsed as Clojure data.
@@ -278,7 +278,7 @@ The components `time` accepts are the declaration's own. Three sub-maps appear a
 
 `us-census-geo` depends on both and neither depends on it, so the graph stays a tree. A feature is a geometry plus a properties map, which a plain map satisfies, so the join is a map lookup.
 
-Server-side generalization is what makes this a one-call path: all tracts of `06087` as GeoJSON at `maxAllowableOffset=0.001` is 43,200 bytes (measured 2026-12-21) against a `tl_2024_06_tabblock20.zip` of 350.7 MB for blocks. Nothing generalized is a legal boundary, which the docstring says, with TIGER/Line named as where an authoritative one comes from.
+Server-side generalization is what makes this a one-call path: all tracts of `06087` as GeoJSON at `maxAllowableOffset=0.001` is 43,200 bytes (measured 2026-12-21) against a `tl_2024_06_tabblock20.zip` of 350.7 MB for blocks. Nothing generalized is a legal boundary; TIGER/Line is where an authoritative one comes from.
 
 ## 9. Dependencies
 
@@ -322,7 +322,7 @@ The body is read exactly once, through a `delay` over the single `InputStream`. 
 
 Unknown metadata keys are ignored, never rejected. No OpenAPI or JSON Schema exists for any of these documents, so the shapes this library encodes are observations dated 2026-12-21, recorded in [metadata-shapes.md](metadata-shapes.md). Three normalizations are applied on the way in and are the only ones: trim the `"universe "` key that `groups.json` serves with a trailing space, split `attributes` on comma, split `group` on comma.
 
-Retry covers 429, 500, 502, 503, 504 and `IOException`, with exponential backoff, jitter, a five-attempt cap and `Retry-After` honored when present. Every request is a GET, so retry is safe. The concurrency bound defaults to 4 and bounds the geography chunk requests `census.data/reducible` keeps in flight, which is a memory bound with it: a caller raising it for throughput raises the footprint by the same factor. Chunks reach the fold in the order they were enumerated whatever order the requests complete in, because a reducible whose row order follows network timing is not reproducible. Neither number is tuned, and the justification is request volume rather than a published rate: the 50-variable cap and one geography level per query mean a real workload is tens to thousands of requests. The only documented limits are 50 variables and the key requirement. Probing a federal API for its throttle point is not something to do uninvited, so the policy is defensive and the docstring says it is defensive.
+Retry covers 429, 500, 502, 503, 504 and `IOException`, with exponential backoff, jitter, a five-attempt cap and `Retry-After` honored when present. Every request is a GET, so retry is safe. The concurrency bound defaults to 4 and bounds the geography chunk requests `census.data/reducible` keeps in flight, which is a memory bound with it: a caller raising it for throughput raises the footprint by the same factor. Chunks reach the fold in the order they were enumerated whatever order the requests complete in, because a reducible whose row order follows network timing is not reproducible. Neither number is tuned against a published rate, because none is published: the only documented limits are 50 variables and the key requirement. They are set for request volume, since the 50-item cap and one geography level per query make a real workload tens to thousands of requests.
 
 ## 11. Testing
 
@@ -331,7 +331,5 @@ The corpus is `examples.json`, which carries an `exampleValue` per geography lev
 Live tests sit behind an environment guard. The validator, the planner, the row builders, the chunk stitcher, the GEOID parsers and the error classifier are all testable with no credential, against recorded fixtures under `test/resources/`.
 
 # What is still ahead
-
-Everything above ships, through 0.7.0.
 
 `com.dcj/us-census-geo`, its own repository, when a geospatial library exists to conform to. Parses what `census.geometry` returns and joins rows to features. Depends on both and is depended on by neither.
