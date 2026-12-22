@@ -1,0 +1,248 @@
+<!--
+SPDX-FileCopyrightText: 2026 Clark Communications Corporation
+SPDX-License-Identifier: MIT
+-->
+
+# Drilling into the San Francisco Bay Area
+
+A worked example that starts with no knowledge of what the API holds and ends with every tract in nine counties. Every value below is what the API returned on 2026-12-22 from the `2023/acs/acs5` and `2023/geoinfo` datasets; rerun it and the estimates will differ as the Bureau reissues them.
+
+```clojure
+(require '[census.client :as client]
+         '[census.catalog :as cat]
+         '[census.variables :as v]
+         '[census.data :as d]
+         '[census.coerce :as coerce]
+         '[clojure.datafy :refer [datafy nav]])
+
+(def api (client/client {:cache "/tmp/census"}))
+```
+
+The cache matters here. This walkthrough asks for the same geography and variable documents repeatedly, and a path keeps them between runs.
+
+## Which vintage
+
+```clojure
+(cat/latest api "acs/acs5")   ;; => 2024
+```
+
+The newest is 2024, but this walkthrough pins 2023, because a vintage you intend to keep should be written down rather than resolved:
+
+```clojure
+(def acs5 #:census{:dataset "acs/acs5" :vintage 2023})
+
+(cat/period acs5)
+;; => #:census{:kind :interval :from #object[LocalDate "2019-01-01"]
+;;                            :to   #object[LocalDate "2023-12-31"]}
+```
+
+That interval is the thing to read before anything else. A five-year estimate labeled 2023 describes 2019 through 2023, so these are not 2023 figures and joining them to 2023 boundaries or to a single-year series is a mistake the API itself will not stop.
+
+## Which variable
+
+```clojure
+(get (v/variable api acs5 "B19013_001E") "label")
+;; => "Estimate!!Median household income in the past 12 months (in 2023 inflation-adjusted dollars)"
+```
+
+## The nine counties
+
+The Bay Area is nine county codes. Ask for every county in California and keep them:
+
+```clojure
+(def bay #{"001" "013" "041" "055" "075" "081" "085" "095" "097"})
+
+(def counties
+  (filterv #(bay (get % "county"))
+           (d/rows api acs5 {:level :county :within {:state "06"}
+                             :variables ["NAME" "B19013_001E"] :moe true})))
+
+(count counties)   ;; => 9
+
+(first (sort-by #(get % "NAME") counties))
+;; => {"NAME" "Alameda County, California"
+;;     "B19013_001E" "126240"
+;;     "B19013_001M" "1364"
+;;     "state" "06" "county" "001" "GEOID" "06001"}
+```
+
+`:moe true` added `B19013_001M` by reading the margin's name off the variable's own `attributes`, so nothing here assembled a name by appending a letter. The margin is an estimate's error bound, not a second estimate: Alameda's median is 126,240 give or take 1,364.
+
+A GEOID came along for free, derived from the component columns. The API never accepts one, so it is for joining to everything else that keys on it.
+
+## Down to tracts, where the data starts refusing
+
+```clojure
+(def sf-tracts
+  (d/rows api acs5 {:level :tract :within {:state "06" :county "075"}
+                    :variables ["NAME" "B19013_001E"] :moe true}))
+
+(count sf-tracts)   ;; => 244
+
+(count (filter #(= "-666666666" (get % "B19013_001E")) sf-tracts))   ;; => 7
+```
+
+Seven of San Francisco's 244 tracts carry `-666666666` where an income should be:
+
+```clojure
+;; => {"NAME" "Census Tract 161.01; San Francisco County; California"
+;;     "B19013_001E" "-666666666"
+;;     "B19013_001M" "-222222222"
+;;     "state" "06" "county" "075" "tract" "016101" "GEOID" "06075016101"}
+```
+
+That is a sentinel, not a number, and it is why nothing in this library coerces anything by default. Parsed as a long it is a median income of minus six hundred million. [sentinels.md](sentinels.md) carries the published set with the date each was observed.
+
+Coerce the column when you are ready to, and say what a sentinel should become:
+
+```clojure
+(->> sf-tracts
+     (into [] (coerce/numeric ["B19013_001E"] {:on-sentinel :nil}))
+     (filter #(nil? (get % "B19013_001E")))
+     count)
+;; => 7
+```
+
+The other 237 are now longs: `101974` rather than `"101974"`. `census.coerce/numeric` is a transducer, so the same step works here over a vector, over a `reducible` without realizing, and inside a `comp` of your own.
+
+## Down to block groups
+
+```clojure
+(d/rows api acs5 {:level :block-group
+                  :within {:state "06" :county "075" :tract "016101"}
+                  :variables ["NAME" "B19013_001E"]})
+;; => [{"NAME" "Block Group 1; Census Tract 161.01; San Francisco County; California"
+;;      "B19013_001E" "30595" ... "block group" "1" "GEOID" "060750161011"}
+;;     {"NAME" "Block Group 2; Census Tract 161.01; San Francisco County; California"
+;;      "B19013_001E" "158958" ... "block group" "2" "GEOID" "060750161012"}]
+```
+
+The tract whose median the Bureau would not compute is made of two block groups it would, at 30,595 and 158,958. Reported as observed; the Bureau's suppression and computation rules are its own.
+
+## Area and a point, with no geometry library
+
+`geoinfo` is a dataset of its own, so land area and a representative point are ordinary columns:
+
+```clojure
+(def gi #:census{:dataset "geoinfo" :vintage 2023})
+
+(first (filter #(= "075" (get % "county"))
+               (d/rows api gi {:level :county :within {:state "06"}
+                               :variables ["NAME" "AREALAND" "AREAWATR" "INTPTLAT" "INTPTLON"]})))
+;; => {"NAME" "San Francisco County, California"
+;;     "AREALAND" "120951669" "AREAWATR" "479702222"
+;;     "INTPTLAT" "37.7272391" "INTPTLON" "-123.0322294"
+;;     "state" "06" "county" "075" "GEOID" "06075"}
+```
+
+Areas are square meters. San Francisco's water area is nearly four times its land area, and its interior point at -123.03 lies well west of the city, outside anywhere anybody lives. An interior point is a point the Bureau publishes for the geography it names, and reading it as a center of population will mislead you.
+
+That is enough to compute density without a polygon, joining on the GEOID both datasets carry:
+
+```clojure
+(def gi-rows (d/rows api gi {:level :county :within {:state "06"}
+                             :variables ["NAME" "AREALAND"]}))
+(def pop-rows (d/rows api acs5 {:level :county :within {:state "06"}
+                                :variables ["NAME" "B01003_001E"]}))
+
+(let [area (into {} (map (juxt #(get % "GEOID") #(parse-long (get % "AREALAND")))) gi-rows)]
+  (->> pop-rows
+       (filter #(bay (get % "county")))
+       (map (fn [r] [(get r "NAME")
+                     (Math/round (/ (* 2589988.0 (parse-long (get r "B01003_001E")))
+                                    (double (area (get r "GEOID")))))]))
+       (sort-by second >)))
+;; => (["San Francisco County, California" 17908]
+;;     ["Alameda County, California"        2240]
+;;     ["San Mateo County, California"      1661]
+;;     ["Contra Costa County, California"   1620]
+;;     ["Santa Clara County, California"    1474]
+;;     ["Solano County, California"          549]
+;;     ["Marin County, California"           497]
+;;     ["Sonoma County, California"          308]
+;;     ["Napa County, California"            181])
+```
+
+## Every tract in the Bay Area, one county at a time
+
+A statewide tract query is one request returning every row at once. `:chunk-by` splits it into one request per county and hands each county's rows over as it arrives, so the fold holds a county rather than a state:
+
+```clojure
+(transduce (comp (filter #(bay (get % "county")))
+                 (coerce/numeric ["B01003_001E"] {:on-sentinel :nil})
+                 (keep #(get % "B01003_001E")))
+           (completing (fn [[n sum] x] [(inc n) (+ sum x)]))
+           [0 0]
+           (d/reducible api acs5 {:level :tract :within {:state "06"}
+                                  :variables ["B01003_001E"] :chunk-by :county}))
+;; => [1772 7629426]
+```
+
+1,772 tracts and 7,629,426 people, in 60 requests: one enumerating California's counties and one per county. The client's `:concurrency` decides how many of those are in flight, four by default, and the rows arrive in the order the counties were enumerated whatever order the requests complete in.
+
+## Following a row back to what it means
+
+Every row carries `datafy` and `nav` as metadata, so it stays a plain map and a caller who never navigates pays nothing:
+
+```clojure
+(def row (first (d/rows api acs5 {:level :tract :within {:state "06" :county "075"}
+                                  :variables ["NAME" "B19013_001E"]})))
+;; => {"NAME" "Census Tract 101.01; San Francisco County; California"
+;;     "B19013_001E" "101974"
+;;     "state" "06" "county" "075" "tract" "010101" "GEOID" "06075010101"}
+
+(map? row)            ;; => true
+(= row (datafy row))  ;; => true
+```
+
+A geography component column goes to that level's own entry, read from the dataset's `geography.json`:
+
+```clojure
+(nav (datafy row) "county" (get row "county"))
+;; => #:census{:sumlevel "050" :name "county" :requires ["state"]
+;;             :reference-date #object[LocalDate "2023-01-01"]}
+```
+
+A variable column goes to its definition, fetched when you ask and not before:
+
+```clojure
+(nav (datafy row) "B19013_001E" (get row "B19013_001E"))
+;; => {"name" "B19013_001E"
+;;     "label" "Estimate!!Median household income in the past 12 months (in 2023 inflation-adjusted dollars)"
+;;     "predicateType" "int"
+;;     "attributes" "B19013_001EA,B19013_001M,B19013_001MA"}
+```
+
+The GEOID goes to its parts:
+
+```clojure
+(nav (datafy row) "GEOID" (get row "GEOID"))
+;; => {"state" "06" "county" "075" "tract" "010101"}
+```
+
+A response map from `d/fetch` navigates to the dataset's catalog entry, the level it addressed and the plan it sent:
+
+```clojure
+(def resp (d/fetch api acs5 {:level :tract :within {:state "06" :county "075"}
+                             :variables ["NAME"]}))
+
+(nav (datafy resp) :census/vintage (:census/vintage resp))
+;; => {"c_dataset" ["acs" "acs5"] "c_vintage" 2023 "modified" "2024-09-06 17:27:47.0"}
+
+(nav (datafy resp) :census/level (:census/level resp))
+;; => #:census{:sumlevel "140" :name "tract"}
+
+(nav (datafy resp) :census/plan (:census/plan resp))
+;; => #:census{:for "tract:*" :in "state:06 county:075"
+;;             :components ["state" "county" "tract"]}
+```
+
+Because the metadata rides on the map and not on a type, it survives being worked on:
+
+```clojure
+(-> row (assoc "extra" 1) (dissoc "NAME") (select-keys ["B19013_001E" "GEOID" "extra"])
+    datafy (nav "B19013_001E" "101974") (get "name"))
+;; => "B19013_001E"
+```
+
+This is what makes a result explorable in Portal, REBL or Morse without the library knowing those exist.

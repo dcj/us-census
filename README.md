@@ -174,6 +174,22 @@ A step function that stops reaching for rows stops the requests too, so `(take 1
 
 Each row carries `datafy` and `nav` as metadata, so a component column navigates to its level entry, a variable column to its definition, and `GEOID` to its parsed components. A caller who never navigates fetches nothing extra.
 
+### Area and a representative point
+
+The Data API serves no geometry, but `geoinfo` serves land and water area and an interior point as ordinary columns, so these need no geometry library:
+
+```clojure
+(d/rows api #:census{:dataset "geoinfo" :vintage 2023}
+        {:level :county :within {:state "06"}
+         :variables ["NAME" "AREALAND" "AREAWATR" "INTPTLAT" "INTPTLON"]})
+;; => [{"NAME" "San Francisco County, California"
+;;      "AREALAND" "120951669" "AREAWATR" "479702222"
+;;      "INTPTLAT" "37.7272391" "INTPTLON" "-123.0322294"
+;;      "state" "06" "county" "075" "GEOID" "06075"} ...]
+```
+
+Areas are square meters. Joining those to a population estimate on `GEOID` gives density without a polygon.
+
 ## What is in it
 
 | namespace | holds |
@@ -186,6 +202,8 @@ Each row carries `datafy` and `nav` as metadata, so a component column navigates
 | `census.schema` | the Malli schemas, including the per-level `:within` schema built from `geography.json` |
 | `census.coerce` | sentinel-aware coercion and estimate/margin pairing, as transducers |
 | `census.cache` | the three-state metadata cache |
+
+[doc/walkthrough.md](doc/walkthrough.md) drills from a vintage down to every tract in the nine Bay Area counties, through the sentinels, `geoinfo`, the chunked reducible and `datafy`/`nav`, with every value as the API returned it.
 
 [doc/design.md](doc/design.md) is the specification. [doc/sentinels.md](doc/sentinels.md) records the in-band non-values and [doc/metadata-shapes.md](doc/metadata-shapes.md) the shapes of the Bureau's own metadata documents, both with the date each was observed.
 
