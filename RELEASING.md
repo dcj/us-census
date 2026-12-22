@@ -12,9 +12,13 @@ clojure -T:build tag
 CLOJARS_PASSWORD="$CLOJARS_TOKEN_COM_DCJ" clojure -T:build release
 ```
 
-`tag` tags HEAD as `v<version>`. `release` runs `ci` (tests, jar, artifact checks), then `deploy`, then `docs`. `CLOJARS_TOKEN_COM_DCJ` is the Clojars deploy token scoped to `com.dcj/*`; `deps-deploy` reads only `CLOJARS_PASSWORD`, so the token is passed inline.
+`tag` tags HEAD as `v<version>`. `release` runs `ci` (tests, jar, artifact checks) and then `deploy`. `CLOJARS_TOKEN_COM_DCJ` is the Clojars deploy token scoped to `com.dcj/*`; `deps-deploy` reads only `CLOJARS_PASSWORD`, so the token is passed inline.
 
-Afterwards, bump `version` to the next `-SNAPSHOT`, commit, and push the branch and the tag. Then publish the GitHub release from that version's CHANGELOG section:
+Afterwards, bump `version` to the next `-SNAPSHOT`, commit, and push the branch and the tag. Then ask cljdoc for the documentation and publish the GitHub release from that version's CHANGELOG section:
+
+```bash
+clojure -T:build docs :version '"X.Y.Z"'
+```
 
 ```bash
 awk '/^## \[X.Y.Z\]/{f=1; next} /^## \[/{f=0} f' CHANGELOG.md > /tmp/notes.md
@@ -23,7 +27,7 @@ gh release create vX.Y.Z --title vX.Y.Z --notes-file /tmp/notes.md --latest
 
 ## Documentation on cljdoc
 
-`release` ends by calling `docs`, which asks cljdoc to build this version and waits for it:
+`docs` asks cljdoc to build this version and waits for it. **Run it after the tag is pushed**, not as part of `release`: cljdoc reads the pom's `scm` and clones the repository to find `v<version>`, so a build triggered before the push fails with `Could not find revision v<version> in repo`. `docs` checks the remote first and refuses rather than starting a build that cannot succeed.
 
 ```bash
 clojure -T:build docs                    # the version in build.clj

@@ -330,19 +330,43 @@
                  (.build))
         resp (.send (http-client) req (HttpResponse$BodyHandlers/ofString))]
     (when (= 200 (.statusCode resp))
-      (edn/read-string (.body resp)))))
+      ;; cljdoc writes a byte array under :error_info_map, which prints as an
+      ;; #object tag that clojure.edn has no reader for.
+      (edn/read-string {:default (fn [_tag v] v)} (.body resp)))))
+
+(declare docs*)
+
+(defn- tag-on-remote?
+  "Whether the remote carries v<version>. cljdoc clones the repository named in
+   the pom's scm and looks for that revision, so a build triggered before the tag
+   is pushed fails with `Could not find revision`."
+  [version]
+  (let [{:keys [exit out]} (shell/sh "git" "ls-remote" "--tags" "origin" (str "v" version))]
+    (and (zero? exit) (str/includes? (str out) (str "refs/tags/v" version)))))
 
 (defn docs
-  "Asks cljdoc to build this version's documentation and waits for it, so a
-   release does not depend on cljdoc's own poll of Clojars reaching it. Reports
-   what cljdoc answered and never fails the build: the artifact is already
-   published by the time this runs, and a documentation build is not the release.
+  "Asks cljdoc to build this version's documentation and waits for it. Reports
+   what cljdoc answered and never fails the build: a documentation build is not
+   the release, and by the time this is worth running the artifact is published.
+
+   Run it after the tag is pushed. cljdoc reads the pom's scm and clones the
+   repository to find v<version>, so it refuses to trigger a build the remote
+   cannot satisfy.
 
    Pass :wait false to trigger without waiting."
   [opts]
   (let [{:keys [lib version]} (merge {:lib lib :version version} opts)
-        project (str (namespace lib) "/" (name lib))
-        {:keys [status location]} (post-form cljdoc-build-uri
+        project (str (namespace lib) "/" (name lib))]
+    (if-not (tag-on-remote? version)
+      (println (str "\nThe remote carries no tag v" version
+                    ", and cljdoc clones the repository to find it. Push the tag,"
+                    " then: clojure -T:build docs"))
+      (docs* project version opts)))
+  opts)
+
+(defn- docs*
+  [project version opts]
+  (let [{:keys [status location]} (post-form cljdoc-build-uri
                                              (str "project=" project "&version=" version))]
     (if-not location
       (println (str "\ncljdoc did not start a build for " project " " version
@@ -358,11 +382,10 @@
                 import_completed_ts   (println (str "cljdoc finished at " import_completed_ts
                                                     ": https://cljdoc.org/d/" project "/" version))
                 (< 300 waited)        (println (str "cljdoc is still building; watch " location))
-                :else                 (do (Thread/sleep 15000) (recur (+ waited 15))))))))))
-  opts)
+                :else                 (do (Thread/sleep 15000) (recur (+ waited 15)))))))))))
 
 (defn release
-  "Build and test with `ci`, verify the artifact, `deploy` it, then ask cljdoc for
-   its documentation."
+  "Build and test with `ci`, verify the artifact, then `deploy` it. Ask cljdoc for
+   the documentation with `docs`, once the tag is pushed."
   [opts]
-  (-> opts ci deploy docs))
+  (-> opts ci deploy))
