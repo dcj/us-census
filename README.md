@@ -162,6 +162,15 @@ A geography the vintage does not carry answers `:no-rows`, which is a value rath
 ;; => 39538223
 ```
 
+A variable written `group(P1)` addresses a whole group. It is one item of the get list whatever the group's width, and the group's own `groups/<GROUP>.json` is read before the request, because those names are what tells an expanded column from a column the server added when a get list wide enough to be chunked is stitched:
+
+```clojure
+(d/rows api pl {:level :county :within {:state "06"} :variables ["group(P1)"]})
+;; => one row per county, keyed by the P1 table's own variable names
+```
+
+The API takes one group per get list, and a request naming a group more than once is refused before anything is sent.
+
 `:chunk-by` names a parent level to split a deep query on, and the reducible then issues one request per chunk and hands each chunk's rows over as it arrives, in the order the chunks were enumerated, holding as many of them as the client's `:concurrency` keeps requests in flight. A parent named as `"*"` is every one of them, which is how a statewide block group query is reached:
 
 ```clojure

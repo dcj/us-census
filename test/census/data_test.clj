@@ -4,6 +4,7 @@
   (:require [census.client :as client]
             [census.data :as data]
             [census.helper :as helper]
+            [census.variables :as variables]
             [clojure.data.json :as json]
             [clojure.datafy :as datafy]
             [clojure.string :as str]
@@ -260,16 +261,16 @@
   "The state and county of each row of the recorded county response."
   (mapv (fn [row] [(nth row 3) (nth row 4)]) (rest county-fixture)))
 
-(defn- wide-body
+(defn- table-body
   "One chunk of a table whose value columns are derived from the recorded county
-  response's own geography. Every chunk after the first serves its rows in
-  reverse order, so a recombination by position cannot pass."
-  [gets reverse?]
+  response's own geography, over the columns named. Every chunk after the first
+  serves its rows in reverse order, so a recombination by position cannot pass."
+  [columns reverse?]
   (let [rows (cond-> county-geography reverse? rseq)]
     (json/write-str
-     (into [(into (vec gets) ["state" "county"])]
+     (into [(into (vec columns) ["state" "county"])]
            (map (fn [[state county]]
-                  (into (mapv #(str % "-" state county) gets) [state county])))
+                  (into (mapv #(str % "-" state county) columns) [state county])))
            rows))))
 
 (defn- wide-fetcher
@@ -288,7 +289,7 @@
           (let [reverse? (< 1 (swap! data-calls inc))
                 gets     (str/split (get query "get") #",")]
             (swap! orders conj (if reverse? (vec (rseq county-geography)) county-geography))
-            (ok (wide-body gets reverse?))))))]))
+            (ok (table-body gets reverse?))))))]))
 
 (defn- wide-request
   [variables]
@@ -334,6 +335,124 @@
              (set (map #(get % "GEOID") stitched)))))
     (testing "every variable is a key of every row"
       (is (= (into #{"state" "county" "GEOID"} wide-variables) (set (keys (first stitched))))))))
+
+;; ---------------------------------------------------------------------------
+;; A group in the get list
+
+(def ^:private group-item "group(P1)")
+
+(def ^:private group-columns
+  "The variables 2020/dec/pl's own groups/P1.json carries, in the order the
+  recorded response to get=group(P1) serves them."
+  (let [named (set (keys (get (helper/fixture-json "dec-pl-2020-group-P1.json") "variables")))]
+    (filterv named (first (helper/fixture-json "resp-dec-pl-2020-group-P1.json")))))
+
+(defn- group-request
+  [variables]
+  {:level :county :within {:state "06"} :variables variables})
+
+(defn- group-fetcher
+  "Returns [calls fetcher] over the same table as `wide-fetcher`, where a get
+  item addressing P1 is served as every variable that group's own document
+  carries, which is how the API answers one."
+  []
+  (let [calls      (atom 0)
+        data-calls (atom 0)]
+    [calls
+     (helper/fetcher
+      (fn [{:census/keys [path query]}]
+        (swap! calls inc)
+        (cond
+          (str/ends-with? path "geography.json") (ok-fixture "dec-pl-2020-geography.json")
+          (str/ends-with? path "groups/P1.json") (ok-fixture "dec-pl-2020-group-P1.json")
+          :else
+          (let [reverse? (< 1 (swap! data-calls inc))
+                columns  (into [] (mapcat #(if (= group-item %) group-columns [%]))
+                               (str/split (get query "get") #","))]
+            (ok (table-body columns reverse?))))))]))
+
+(deftest a-group-is-read-before-the-request-and-answers-the-group-s-own-columns
+  (let [log  (atom [])
+        base (second (counting-fetcher
+                      {"2020/dec/pl/geography.json" (ok-fixture "dec-pl-2020-geography.json")
+                       "2020/dec/pl/groups/P1.json" (ok-fixture "dec-pl-2020-group-P1.json")
+                       "2020/dec/pl"                (ok-fixture "resp-dec-pl-2020-group-P1.json")}))
+        f    (helper/fetcher (fn [request]
+                               (swap! log conj [(:census/path request)
+                                                (get (:census/query request) "get")])
+                               (client/-fetch base request)))
+        r    (data/fetch f pl (group-request [group-item]))
+        [header served] (helper/fixture-json "resp-dec-pl-2020-group-P1.json")]
+    (testing "the group document is read first, and the group is one item of the get list"
+      (is (= ["2020/dec/pl/groups/P1.json" nil] (first @log)))
+      (is (= ["2020/dec/pl" group-item] (last @log))))
+    (testing "the columns are the group's own, then the geography, then the derived GEOID"
+      (is (= (conj (vec header) "GEOID") (:census/columns r)))
+      (is (= group-columns (vec (take (count group-columns) (:census/columns r)))))
+      (is (= ["state" "county" "GEOID"] (vec (take-last 3 (:census/columns r))))))
+    (testing "the rows are the API's own, with the GEOID appended"
+      (is (= (conj (vec served) "06087") (first (:census/rows r))))
+      (is (some nil? (first (:census/rows r))) "a JSON null in an annotation column stays nil"))))
+
+(deftest a-group-beside-a-plain-variable-is-one-chunk
+  (let [[_ f] (group-fetcher)
+        r     (data/fetch f pl (group-request [group-item "V001"]))]
+    (is (= 1 (:census/requests r)))
+    (is (= (into (vec group-columns) ["V001" "state" "county" "GEOID"]) (:census/columns r)))
+    (is (= "V001-06001" (get (zipmap (:census/columns r) (first (:census/rows r))) "V001")))))
+
+(deftest a-group-beside-enough-variables-to-chunk-is-stitched-on-the-group-document
+  (let [asked        (into [group-item] wide-variables)
+        [_ f]        (group-fetcher)
+        stitched     (data/rows f pl (group-request asked))
+        [_ f1]       (group-fetcher)
+        first-chunk  (data/rows f1 pl (group-request (subvec asked 0 50)))
+        [_ f2]       (group-fetcher)
+        second-chunk (data/rows f2 pl (group-request (subvec asked 50)))
+        by-geoid     (fn [rows column]
+                       (into {} (map (juxt #(get % "GEOID") #(get % column))) rows))]
+    (testing "every column of either chunk carries what a single-chunk fetch of it gives,
+             per geography"
+      (doseq [v (into (vec group-columns) (subvec asked 1 50))]
+        (is (= (by-geoid first-chunk v) (by-geoid stitched v)) v))
+      (doseq [v (subvec asked 50)]
+        (is (= (by-geoid second-chunk v) (by-geoid stitched v)) v)))
+    (testing "the geography columns the server added are carried once, and join the chunks"
+      (is (= (count county-geography) (count stitched)))
+      (is (= (into (set group-columns) (into #{"state" "county" "GEOID"} wide-variables))
+             (set (keys (first stitched)))))
+      (is (= (set (map (fn [[s c]] (str s c)) county-geography))
+             (set (map #(get % "GEOID") stitched)))))))
+
+(deftest the-get-cap-counts-a-group-as-the-one-item-it-is
+  (testing "a group and forty nine variables are one request"
+    (let [[_ f] (group-fetcher)
+          r (data/fetch f pl (group-request (into [group-item] (subvec wide-variables 0 49))))]
+      (is (= 1 (:census/requests r)))))
+  (testing "a group and fifty are two"
+    (let [[_ f] (group-fetcher)
+          r (data/fetch f pl (group-request (into [group-item] (subvec wide-variables 0 50))))]
+      (is (= 2 (:census/requests r))))))
+
+(deftest two-groups-are-refused-before-anything-is-sent
+  (let [[calls f] (counting-fetcher {})
+        e (is (thrown? ExceptionInfo
+                       (data/fetch f pl (group-request [group-item "group(P2)"]))))]
+    (is (= ["P1" "P2"] (:census/groups (ex-data e))))
+    (is (str/includes? (ex-message e) "\"P1\" and \"P2\""))
+    (is (= 0 @calls))
+    (testing "and on the reducible, which sends nothing either"
+      (is (thrown? ExceptionInfo
+                   (into [] (data/reducible f pl (group-request [group-item "group(P2)"])))))
+      (is (= 0 @calls)))))
+
+(deftest a-group-the-dataset-serves-no-document-for-is-refused-naming-it
+  (let [[calls f] (counting-fetcher {"2020/dec/pl/groups/NOPE.json" not-found})
+        e (is (thrown? ExceptionInfo (data/fetch f pl (group-request ["group(NOPE)"]))))]
+    (is (= "NOPE" (:census/group (ex-data e))))
+    (is (str/includes? (ex-message e) "2020/dec/pl"))
+    (is (str/includes? (ex-message e) "\"NOPE\""))
+    (is (= 1 @calls) "the group document, and no data request")))
 
 ;; ---------------------------------------------------------------------------
 ;; Splitting a deep geography
@@ -841,6 +960,42 @@
       (is (= "06" (get row "state")))
       (is (= (str (get row "state") (get row "county")) (get row "GEOID")))
       (is (= "050" (:census/sumlevel (datafy/nav row "county" (get row "county"))))))
+    (is true "CENSUS_LIVE_TESTS is unset or no key is held")))
+
+(deftest ^:live a-group-beside-enough-variables-to-chunk-answers-rows
+  (if-let [c (helper/live-client)]
+    (let [expansion (keys (variables/group c pl "P1"))
+          ;; Enough plain variables beside the group to force a second chunk,
+          ;; taken from the group's own document so no count is written down.
+          names     (into [] (comp (filter #(re-matches #"P1_\d+N" %)) (take 60))
+                          (sort expansion))
+          request   {:level :county :within {:state "06"}}
+          r         (data/fetch c pl (assoc request :variables (into ["group(P1)"] names)))
+          cols      (:census/columns r)
+          ;; One value per name per row, read positionally, so a name the request
+          ;; asked for twice is checked for agreeing with itself.
+          values-of (fn [row nm]
+                      (into #{} (keep-indexed (fn [i col] (when (= nm col) (nth row i)))) cols))
+          geoid-at  (fn [row] (nth row (.indexOf ^java.util.List cols "GEOID")))]
+      (is (< 50 (count names)) "more plain variables than the get cap, so the request chunks")
+      (is (= :rows (:census/outcome r)))
+      (is (= 2 (:census/requests r)))
+      (is (< 1 (count (:census/rows r))) "more than one geography, so a positional join cannot pass")
+      (testing "every variable the group document carries is a column"
+        (is (every? (set cols) expansion)))
+      (testing "a name asked for twice carries one value in every row"
+        (doseq [row (:census/rows r)
+                nm  names]
+          (is (= 2 (count (filter #{nm} cols))) nm)
+          (is (= 1 (count (values-of row nm))) (str nm " of " (geoid-at row)))))
+      (testing "and each group variable equals what a fetch of that variable alone gives"
+        (let [sample (into [] (comp (filter #(re-matches #"P1_\d+N" %)) (take 3)) (sort expansion))
+              alone  (data/rows c pl (assoc request :variables (into ["NAME"] sample)))
+              by-geoid (into {} (map (juxt #(get % "GEOID") identity)) alone)]
+          (doseq [row (:census/rows r)
+                  nm  sample]
+            (is (= (get (by-geoid (geoid-at row)) nm) (first (values-of row nm)))
+                (str nm " of " (geoid-at row)))))))
     (is true "CENSUS_LIVE_TESTS is unset or no key is held")))
 
 (deftest ^:live a-split-query-returns-what-the-unsplit-query-returns

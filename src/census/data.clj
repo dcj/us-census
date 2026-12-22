@@ -120,6 +120,55 @@
       vars)))
 
 ;; ---------------------------------------------------------------------------
+;; The group a get list addresses
+
+(def ^:private group-item
+  "The get item that addresses a whole group, whose name it carries in
+  parentheses."
+  #"(?i)^group\((.+)\)$")
+
+(defn- group-name
+  "Returns the group name one get item addresses, or nil for a plain variable."
+  [item]
+  (some-> (re-matches group-item (str item)) (nth 1) str/trim not-empty))
+
+(defn- group-asked
+  "Returns the group a request's variables address, or nil where they address
+  none. Refuses a get list naming a group more than once, naming each: the API
+  answers `error: Invalid syntax only one group is allowed in the 'get'
+  parameter` for one (measured 2026-12-22, for two different groups and for one
+  named twice), and this reads the request itself, so nothing has been sent."
+  [vars]
+  (let [names (into [] (keep group-name) vars)]
+    (when (< 1 (count names))
+      (throw (ex-info (str "A get list names one group, and this request names "
+                           (count names) ": "
+                           (str/join " and " (map pr-str names))
+                           (when (apply = names)
+                             ", which are the same group")
+                           ".")
+                      #:census{:kind :data :groups names})))
+    (first names)))
+
+(defn- group-expansion
+  "Returns the variable names one group's own groups/<GROUP>.json carries, as a
+  set. The document is read before the request because the group is one item in
+  the get list and the server answers it as every variable the group holds: those
+  names are what tells an expanded column from a column the server added, which
+  is what the chunks of a wide request are joined on. A group the dataset serves
+  no document for is refused here, naming it."
+  [fetcher dataset nm]
+  (try
+    (set (keys (variables/group fetcher dataset nm)))
+    (catch ExceptionInfo e
+      (if (not-found? e)
+        (throw (ex-info (str "The dataset " (catalog/dataset-path dataset)
+                             " serves no group named " (pr-str nm) ".")
+                        #:census{:kind :data :group nm}
+                        e))
+        (throw e)))))
+
+;; ---------------------------------------------------------------------------
 ;; The predicates a timeseries dataset declares
 
 (def ^:private geography-predicate-names
@@ -294,22 +343,30 @@
   [row idxs]
   (mapv #(nth row % nil) idxs))
 
+(defn- asked-columns
+  "Returns the column names one chunk asked for: the items of its own get list,
+  and every variable name the group document carries where that list addresses a
+  group."
+  [gets expansion]
+  (cond-> (set gets)
+    (and (seq expansion) (some group-name gets)) (into expansion)))
+
 (defn- split-columns
   "Returns [asked-for added] as index vectors over one chunk's header: a column
-  present in the header and absent from that chunk's get list is one the server
-  added, which is the only way to identify the columns a chunk is joined on."
-  [columns gets]
-  (let [asked (set gets)]
-    (reduce (fn [[vs as] i]
-              (if (contains? asked (nth columns i))
-                [(conj vs i) as]
-                [vs (conj as i)]))
-            [[] []]
-            (range (count columns)))))
+  present in the header and absent from what that chunk asked for is one the
+  server added, which is the only way to identify the columns a chunk is joined
+  on."
+  [columns asked]
+  (reduce (fn [[vs as] i]
+            (if (contains? asked (nth columns i))
+              [(conj vs i) as]
+              [vs (conj as i)]))
+          [[] []]
+          (range (count columns))))
 
 (defn- chunk-parts
-  [{:keys [columns gets] :as chunk}]
-  (let [[value-idx added-idx] (split-columns columns gets)]
+  [expansion {:keys [columns gets] :as chunk}]
+  (let [[value-idx added-idx] (split-columns columns (asked-columns gets expansion))]
     (assoc chunk
            :value-idx     value-idx
            :added-idx     added-idx
@@ -332,21 +389,31 @@
 
 (defn- stitch
   "Returns {:columns :labels :rows} from the chunks of one request, joined on the
-  columns present in each chunk's header and absent from that chunk's get list.
-  A single chunk is the API's own header and rows, verbatim. Refuses chunks whose
-  added columns disagree, and refuses a geography one chunk served and another
-  did not."
-  [chunks]
+  columns present in each chunk's header and absent from what that chunk asked
+  for, which is its get list and, for the chunk addressing a group, the names in
+  expansion. A single chunk is the API's own header and rows, verbatim. Refuses
+  chunks whose added columns disagree, and refuses a geography one chunk served
+  and another did not."
+  [chunks expansion]
   (if (= 1 (count chunks))
     (select-keys (first chunks) [:columns :labels :rows])
-    (let [parts        (mapv chunk-parts chunks)
+    (let [parts        (mapv #(chunk-parts expansion %) chunks)
           [head & tail] parts
           added        (:added-columns head)]
       (doseq [c tail]
         (when (not= added (:added-columns c))
           (throw (ex-info (str "The chunks of this request came back with different geography"
-                               " columns: " (pr-str added) " and " (pr-str (:added-columns c)))
-                          #:census{:kind :data :columns [added (:added-columns c)]}))))
+                               " columns: " (pr-str added) " and " (pr-str (:added-columns c))
+                               ;; A chunk asking for a group reads its asked-for
+                               ;; columns off the group document, so a document
+                               ;; short of a name the header carried leaves that
+                               ;; name looking like a column the server added.
+                               (when (seq expansion)
+                                 (str ". This request asks for a group, and a group document short"
+                                      " of a name its header carries reads that way.")))
+                          #:census{:kind      :data
+                                   :columns   [added (:added-columns c)]
+                                   :expansion expansion}))))
       (let [indexed (mapv index-rows tail)]
         {:columns (into (vec (mapcat #(pick (:columns %) (:value-idx %)) parts)) added)
          :labels  (when (some :labels parts)
@@ -590,6 +657,10 @@
                                           " geography with :census/for.")
                                      #:census{:kind :data :within (:within request)
                                               :request request})))
+        ;; Read before the registry and the get list, so a request naming two
+        ;; groups is refused before anything at all is sent.
+        group      (group-asked (:variables request))
+        expansion  (when group (group-expansion fetcher dataset group))
         reg        (when (and addressed? (not verbatim?)) (geography/levels fetcher dataset))
         gets       (get-list fetcher dataset request)
         declared   (when (and ts? (not (false? (:validate request))))
@@ -604,6 +675,7 @@
      :plan              (if addressed? (geography/plan reg request) no-geography-plan)
      :path              (catalog/dataset-path dataset)
      :gets              gets
+     :expansion         expansion
      :predicates        predicates
      ;; A required predicate the caller satisfied through the get list is
      ;; required of the enumeration request too, which carries its own.
@@ -629,7 +701,7 @@
   variable chunk of one geography is sent before a row of it exists, because a
   straddling get list carries the first variables in one chunk and the rest in
   another and the stitch joins them on the columns the server added."
-  [{:keys [fetcher path gets descriptive? predicates]} plan sent]
+  [{:keys [fetcher path gets descriptive? predicates expansion]} plan sent]
   (let [opts    {:descriptive? descriptive? :predicates predicates}
         fetched (reduce (fn [acc chunk-gets]
                           (swap! sent inc)
@@ -641,7 +713,7 @@
         uri     (:uri (first fetched))]
     (if (some #(= :no-rows (:outcome %)) fetched)
       {:outcome :no-rows :uri uri}
-      (assoc (-> (stitch fetched) (with-geoid plan)) :outcome :rows :uri uri))))
+      (assoc (-> (stitch fetched expansion) (with-geoid plan)) :outcome :rows :uri uri))))
 
 ;; ---------------------------------------------------------------------------
 ;; The geography chunks in flight
@@ -843,6 +915,14 @@
   or as \"from 2020 to 2022\"; it comes back as a column of the response.
   {:validate false} sends the predicates as written and reads no declaration.
 
+  A variable written \"group(P1)\" addresses a whole group: it is one item of the
+  get list and the API answers it as every variable the group holds. The group's
+  own groups/<GROUP>.json is read before the request, because those names are
+  what tells an expanded column from a column the server added when a get list
+  wide enough to be chunked is stitched. One group per request, which is what the
+  API accepts; a request naming two is refused before anything is sent, and so is
+  a group the dataset serves no document for.
+
   :chunk-by names a parent level in the target level's requires chain, which
   splits the query into one request per value of that parent: {:level :tract
   :within {:state \"06\"} :chunk-by :county} enumerates the counties of state 06
@@ -885,7 +965,8 @@
   One geography, so one `for` predicate: a request carrying :chunk-by is refused
   and named to `reducible` and `rows`, which issue a request per parent and hold
   one chunk at a time. A wide get list is still several requests here, stitched
-  on the columns the server added.
+  on the columns the server added. A variable written \"group(P1)\" addresses a
+  whole group, which `reducible` documents.
 
   Answers 204 as #:census{:outcome :no-rows} with no columns and no rows, which
   is what a geography absent from the requested vintage and a genuinely empty

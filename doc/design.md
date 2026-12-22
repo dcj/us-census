@@ -409,17 +409,21 @@ Ordered, as beads issues under one epic. Items 1 through 7 are 0.1.0; each later
 
 13. 0.5.0: `census.geocoder`, address and point to GEOIDs, and `census.dataset`, the tablecloth adapter resolved from the consumer's own classpath. Neither enters the closure.
 
-14. 0.6.0: `census.relationship`, a timeseries request kind validating required predicates from `variables.json`'s `required` flag rather than hardcoding `time`, and a group-addressing request kind whose width is read from `groups/<GROUP>.json` before the request.
+14. 0.6.0: `census.relationship`, and a timeseries request kind validating required predicates from the dataset's own `variables.json` rather than hardcoding `time`.
 
-15. `com.dcj/us-census-geo`, its own repository, when the geospatial library exists and is published. Parses what `census.geometry` returns, conforms it to `Featurelike`, joins rows to features. Depends on both and is depended on by neither.
+15. 0.7.0: a group-addressing request kind whose expansion is read from `groups/<GROUP>.json` before the request, so the chunks of a wide request can be joined. The API takes one group in a `get` list and answers `error: Invalid syntax only one group is allowed in the 'get' parameter` for more (measured 2026-12-22), which is refused locally.
 
-16. geo-grid conversion, last and separate. A dependency swap, not a refactor: there is nothing to port from its 70-line census namespace, and the swap removes clj-http and the five `com.dcj.util` SNAPSHOT pins from that path.
+16. `com.dcj/us-census-geo`, its own repository, when the geospatial library exists and is published. Parses what `census.geometry` returns, conforms it to `Featurelike`, joins rows to features. Depends on both and is depended on by neither.
+
+17. geo-grid conversion, last and separate. A dependency swap, not a refactor: there is nothing to port from its 70-line census namespace, and the swap removes clj-http and the five `com.dcj.util` SNAPSHOT pins from that path.
 
 # Re-measured on implementation, 2026-12-21
 
 Items 1 through 8 were implemented on 2026-12-21 and every claim this document makes about the live API was probed again on that day. The figures above hold except where corrected inline. What follows is what the probes added.
 
-**The `get` cap counts items, and `NAME` is one of them.** Fifty `P1_*` names with `for=county:087&in=state:06` against `2020/dec/pl` answered 200; fifty-one answered 400 with the body `error: 'get' is limited to 50 variables`, and so did `NAME` plus the same fifty. `for` and `in` do not count, as section 3 says. `get=group(P1)` is one item and the server expanded it to 146 columns, so counting items in the `get` list is the correct pre-flight at every width.
+**The `get` cap counts items, and `NAME` is one of them.** Fifty `P1_*` names with `for=county:087&in=state:06` against `2020/dec/pl` answered 200; fifty-one answered 400 with the body `error: 'get' is limited to 50 variables`, and so did `NAME` plus the same fifty. `for` and `in` do not count, as section 3 says. `get=group(P1)` is one item whatever the group's width, so counting items in the `get` list is the correct pre-flight.
+
+That header carried 146 columns, and the number is two things that must not be conflated: `groups/P1.json` carries 144 variable names, and `state` and `county` are columns the server added. The stitch tells one from the other by subtracting a chunk's `get` list from its header, which cannot work for a group, since the `get` list names the group and the header names the expansion. So the group document is read before the request and its own names are what the subtraction uses. A group combined with enough variables to chunk failed until it was.
 
 **`-333333333` is a margin sentinel and is not named above.** `B19013_001E,B19013_001M` over San Francisco tracts carries `-666666666` in the estimate column, and `-222222222` and `-333333333` in the margin column, the last paired with the top-coded estimate `250001`. Section 3 names the first two and places both in the estimate column; `-222222222` and `-333333333` are margin values. `doc/sentinels.md` carries the whole published table with its date.
 

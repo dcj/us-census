@@ -9,6 +9,16 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
+## [Unreleased]
+
+### Added
+
+- **The group-addressing request kind.** A variable written `group(P1)` is one item of the get list whatever the group's width, and the group's own `groups/<GROUP>.json` is read before the request: those names are what tells an expanded column from a column the server added, which is what the chunks of a wide request are joined on. A request naming a group more than once is refused before anything is sent, which is what the API answers `error: Invalid syntax only one group is allowed in the 'get' parameter` for (measured 2026-12-22), and so is a group the dataset serves no document for.
+
+### Fixed
+
+- **A group beside enough variables to chunk the get list.** Every variable the group expanded to read as a column the server added, so the chunks disagreed about what they were joined on and the request failed rather than answering rows.
+
 ## [0.6.0] - 2026-12-22
 
 ### Added
