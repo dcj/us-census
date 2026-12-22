@@ -78,24 +78,29 @@
      (assoc (helper/response {:status 200 :headers text-headers :body ""})
             :census/stream (io/input-stream (io/resource (str "census/relationship/" fixture)))))))
 
+(def ^:private latin-1-fixtures
+  "A fixture per ISO-8859-1 file the reader is known to meet, each cut from the
+  live file. The host sends no charset, so nothing in a response says which a
+  file is, and Java's decoder replaces a byte it cannot read rather than
+  refusing it. Add a file here when one is found rather than counting them."
+  ["ua_county_rel_10-latin1.txt"
+   "ua_cbsa_rel_10-latin1.txt"])
+
 (deftest the-encoding-is-the-caller-s-to-name
-  ;; Three files under rel/ are ISO-8859-1 and the host sends no charset, so
-  ;; nothing in a response says which a file is and Java's decoder replaces a
-  ;; byte it cannot read rather than refusing it.
-  (let [file    #:census{:vintage "rel" :file "ua_county_rel_10-latin1.txt"}
-        name-of (fn [opts]
-                  (-> (rel/rows (byte-fetcher "ua_county_rel_10-latin1.txt") file opts)
-                      first (get "UANAME")))]
-    (testing "read as UTF-8 a high byte arrives as the replacement character"
-      (is (str/includes? (name-of nil) "\uFFFD")))
-    (testing "and named as the file's own encoding it arrives as the Bureau wrote it"
-      (let [latin (name-of {:encoding "ISO-8859-1"})]
-        (is (str/includes? latin "Sebastián"))
-        (is (not (str/includes? latin "\uFFFD")))))
-    (testing "the fields are otherwise the same, so only the decoding differed"
-      (is (= (dissoc (first (rel/rows (byte-fetcher "ua_county_rel_10-latin1.txt") file nil)) "UANAME")
-             (dissoc (first (rel/rows (byte-fetcher "ua_county_rel_10-latin1.txt") file
-                                      {:encoding "ISO-8859-1"})) "UANAME"))))))
+  (doseq [fixture latin-1-fixtures]
+    (testing fixture
+      (let [file    #:census{:vintage "rel" :file fixture}
+            row     (fn [opts] (first (rel/rows (byte-fetcher fixture) file opts)))
+            name-of (fn [opts] (get (row opts) "UANAME"))]
+        (testing "read as UTF-8 a high byte arrives as the replacement character"
+          (is (str/includes? (name-of nil) "\uFFFD")))
+        (testing "and named as the file's own encoding it arrives as the Bureau wrote it"
+          (let [latin (name-of {:encoding "ISO-8859-1"})]
+            (is (str/includes? latin "Sebastián"))
+            (is (not (str/includes? latin "\uFFFD")))))
+        (testing "the fields are otherwise the same, so only the decoding differed"
+          (is (= (dissoc (row nil) "UANAME")
+                 (dissoc (row {:encoding "ISO-8859-1"}) "UANAME"))))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Addressing

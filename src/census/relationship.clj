@@ -211,12 +211,12 @@
 
 (def ^:private default-encoding
   "What these files are read as. The host sends `text/plain` with no charset
-  parameter, so nothing in a response says which a file is, and three under
-  `rel/` are ISO-8859-1 rather than UTF-8: `ua_county_rel_10.txt`,
-  `ua_place_rel_10.txt` and `ua_zcta_rel_10.txt` carry Puerto Rico and Colorado
-  place names in high bytes (measured 2026-12-22). Java's decoder replaces rather
-  than throws, so reading one of those as UTF-8 answers mojibake and no error:
-  pass :encoding \"ISO-8859-1\" for them."
+  parameter, so no response says which a file is, and several under `rel/` are
+  ISO-8859-1 rather than UTF-8: of the `ua_*_rel_10` family, `ua_county_rel_10`,
+  `ua_place_rel_10`, `ua_zcta_rel_10` and `ua_cbsa_rel_10` are ISO-8859-1 while
+  `ua_cousub_rel_10` is ASCII (measured 2026-12-22). Java's decoder replaces rather than throws, so reading
+  one of those as UTF-8 answers mojibake and no error: pass
+  :encoding \"ISO-8859-1\" for them."
   "UTF-8")
 
 (defn- read-rows
@@ -268,7 +268,7 @@
   of its own, under which the first line is a row; :builder-fn, a function from
   the column vector to a function from one line's fields to a row, which is
   `census.data`'s own :builder-fn contract, so `census.data/keyword-keys` builds
-  rows here too; :encoding, UTF-8 by default, which the three ISO-8859-1 files
+  rows here too; :encoding, UTF-8 by default, which the ISO-8859-1 files
   under rel/ need, since the host sends no charset and Java's decoder replaces a
   byte it cannot read rather than refusing it.
 
