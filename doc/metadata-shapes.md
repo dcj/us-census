@@ -5,13 +5,11 @@ SPDX-License-Identifier: MIT
 
 # The Census metadata documents, as observed
 
-No OpenAPI or JSON Schema exists for any document the Census Data API publishes about itself. Everything below is an observation of what the API served on the date beside it, which is why `census.schema` types each of these as an open map asserting only the keys this library reads: an upstream addition must not become a failure. Where a figure appears it carries the date it was measured, because all of these documents change.
+No OpenAPI or JSON Schema exists for any document the Census Data API publishes about itself. Everything below is an observation of what the API served on the date beside it, which is why `census.schema` types each of these as an open map asserting only the keys this library reads: an upstream addition is ignored, while a document that stops carrying a key this library reads fails early rather than producing a row built on a missing field.
 
-The evidence is captured verbatim under `test/resources/census/api/` and the tests read it from there. A claim here that no longer holds should be settled by refetching the document and dating the new answer, not by reasoning from this page.
+The evidence is captured verbatim under `test/resources/census/api/` and the tests read it from there. A claim here that no longer holds is settled by refetching the document and dating the new answer.
 
-## The seven shapes that need a normalization or a warning
-
-These are the ones that cost something if you assume the obvious reading.
+## The shapes that need a normalization or a warning
 
 | what | where | observed 2026-12-21 |
 |---|---|---|
@@ -23,9 +21,9 @@ These are the ones that cost something if you assume the obvious reading.
 | `group` is a comma-joined String | one variable's document | `2020/dec/pl`'s `GEO_ID` carries `"P1,P2,P3,P4,P5,H1"`, so a variable belongs to several groups. |
 | a value domain hides under `values.item` | one variable's document | `2023/acs/acs1/pums/variables/SEX.json` serves `{"values": {"item": {"1": "Male", "2": "Female"}}}`. There is no `values.json` endpoint at any level, so a domain is fetched per variable. |
 
-Those first three are the only normalizations this library applies on the way in, and the trailing-space trim is the only one that rewrites a key.
+The trailing space, `temporal`'s nesting and `optionalWithWCFor`'s String are the normalizations this library applies on the way in, and the trim is the only one that rewrites a key.
 
-## Sizes, and why they decide things
+## Sizes
 
 | document | bytes, measured 2026-12-21 |
 |---|---|
@@ -38,9 +36,9 @@ Those first three are the only normalizations this library applies on the way in
 
 Those are the bytes the API serves uncompressed, which is the figure that holds between fetches. A compressed size does not: three fetches of `data.json` on 2026-12-21 gzipped to 333,140, 306,728 and 305,540 bytes, so take roughly a sixteenth of the plain size and measure it yourself if it matters.
 
-The spread across those is the whole argument for three fetch granularities. One variable's definition answers an estimate-and-margin pairing for the price of a few hundred bytes against ten megabytes, which is why `:moe true` reads the sibling off `attributes` rather than reading the vintage's whole `variables.json`.
+That spread is why there are three fetch granularities. One variable's definition answers an estimate-and-margin pairing for the price of a few hundred bytes against ten megabytes, which is why `:moe true` reads the sibling off `attributes` rather than reading the vintage's whole `variables.json`.
 
-A group document is not small, and not for the reason its variable count suggests: in `2023/acs/acs5/groups/B19013.json` the `NAME` and `GEO_ID` entries each carry a `concept` field of roughly a hundred kilobytes, which is most of that document.
+A group document is large for a reason its variable count does not suggest: in `2023/acs/acs5/groups/B19013.json` the `NAME` and `GEO_ID` entries each carry a `concept` field of roughly a hundred kilobytes, which is most of that document.
 
 Every request this library sends carries `Accept-Encoding: gzip`.
 
@@ -78,7 +76,7 @@ One top-level key, `fips`, an array. An entry carries `name`, `geoLevelDisplay`,
 
 Top level is `get`, `tabulate` and `fips`. A `fips` entry carries `name`, `geoLevelDisplay`, `referenceDate`, `exampleValue` and `in`; an element of `in` carries `name`, `exampleValue`, `wildcard` and `isOptionalWithWCFor`.
 
-This document states the hierarchy independently of `geography.json`, which makes it an outside check of a registry built from that one rather than a restatement of it. The smoke suite compares every level's name, requires chain, wildcard set and optional parent across both documents.
+This document states the hierarchy independently of `geography.json`, so it is an outside check of a registry built from that one. The smoke suite compares every level's name, requires chain, wildcard set and optional parent across both documents.
 
 ### `variables.json` and `variables/<NAME>.json`
 
@@ -93,7 +91,3 @@ A variable with no margin of error says so by what `attributes` holds: `P1_001N`
 `groups.json` has one top-level key, `groups`, an array whose elements carry `name`, `description`, `variables` (a URL) and `"universe "` with its trailing space.
 
 `groups/<NAME>.json` has one top-level key, `variables`, a map from variable name to definition. Those definitions carry `concept`, `group`, `label`, `limit`, `predicateOnly`, `predicateType` and `universe`, the last without a trailing space.
-
-## What this library does not assume
-
-Unknown keys are ignored. A document that stops carrying a key this library reads fails early, through the open schema that asserts that key, rather than producing a row built on a missing field.
