@@ -30,11 +30,11 @@ A Clojure library for obtaining US Census Bureau data: the Data API in full, the
 | `census.variables` | `variables.json`, one variable, `groups.json`, one group, value domains under `values.item` | 0.1.0 |
 | `census.cache` | the three-state metadata cache | 0.1.0 |
 | `census.coerce` | sentinel-aware coercion and estimate/MOE pairing, as transducers | 0.1.0 |
-| `census.geometry` | TIGERweb service and layer resolution, GeoJSON, and a GEOID attach that reads no coordinate | 0.2.0 |
-| `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` | 0.2.0 |
-| `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath | 0.2.0 |
-| `census.interval` | the `com.dcj.util/time` adapter, resolved the same way | 0.2.0 |
-| `census.relationship` | relationship-file URLs and the pipe-delimited reader | 0.3.0 |
+| `census.geometry` | TIGERweb service and layer resolution, GeoJSON, and a GEOID attach that reads no coordinate | 0.3.0 |
+| `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` | 0.3.0 |
+| `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath | 0.3.0 |
+| `census.interval` | the `com.dcj.util/time` adapter, resolved the same way | 0.3.0 |
+| `census.relationship` | relationship-file URLs and the pipe-delimited reader | 0.4.0 |
 
 All `.clj`. ClojureScript shares none of the four load-bearing pieces (`java.net.http`, a JVM JSON parser, the `java.net.URI` constructor, `GZIPInputStream`), and the central function would return a value on the JVM and a promise in a browser, which is two libraries in one file.
 
@@ -101,7 +101,7 @@ What a row navigates to is the thing the caller would otherwise go and look up b
 |---|---|
 | a geography component column, `"county"` | that level's entry in the dataset's `geography.json` |
 | a variable column, `"B19013_001E"` | that variable's definition, the 208-byte fetch |
-| the `GEOID` column | the parsed components, and in 0.2.0 the TIGERweb feature |
+| the `GEOID` column | the parsed components, and in 0.3.0 the TIGERweb feature |
 | the response map | its catalog entry, its level, its request plan |
 
 This is what makes a result explorable in Portal, REBL or Morse without the library knowing those exist, and it costs a caller who never calls `datafy` exactly nothing.
@@ -205,7 +205,7 @@ Interval bounds are closed at both ends and said so in the schema, rather than l
 
 **The geography reference date is read, not assumed.** `2020/dec/pl` reports `2020-01-01` for county, tract and block group, and `2023/acs/acs5` reports `2023-01-01` for the same levels, so the registry carries the date the dataset itself claims rather than one inferred from the vintage. It is a `LocalDate` like the period's endpoints, so the comparison a caller actually makes, whether a boundary's reference date falls inside the period the data describes, is `(.isBefore ...)` on values they already hold rather than a parse they have to write. The answer is theirs to make: the library reports both and refuses nothing on their account.
 
-**A timeseries dataset has no vintage.** It carries no `c_vintage`, and its `time` is a required predicate declared in its own `variables.json` with a `datetime` sub-map saying which components it accepts. A timeseries request is a different request kind for that reason, validated from that declaration rather than from a hardcoded `time` key, and it is 0.3.0 work.
+**A timeseries dataset has no vintage.** It carries no `c_vintage`, and its `time` is a required predicate declared in its own `variables.json` with a `datetime` sub-map saying which components it accepts. A timeseries request is a different request kind for that reason, validated from that declaration rather than from a hardcoded `time` key, and it is 0.4.0 work.
 
 ## 6. The key
 
@@ -237,12 +237,12 @@ The split is by competence. **This library knows where Census polygons live; it 
 
 | artifact | knows | release |
 |---|---|---|
-| `com.dcj/us-census` | TIGERweb service, group and layer resolution, URL construction, generalization, pagination. Returns GeoJSON as text or as Clojure data | 0.2.0 |
+| `com.dcj/us-census` | TIGERweb service, group and layer resolution, URL construction, generalization, pagination. Returns GeoJSON as text or as Clojure data | 0.3.0 |
 | `com.dcj/us-census-geo` | parsing to JTS, conforming to the geospatial library's `Featurelike`, joining rows to features | when the geospatial library exists |
 
 Fetching a polygon is Census knowledge and belongs with the rest of it. The TIGERweb manifest is a thicket, and absorbing it once is most of the value: resolution is by the pair (group layer name, layer name), never by layer name alone and never by a pinned number, because in the `Tracts_Blocks` service `Census Tracts` is the name of four layers and the vintage is the parent group, ids 4 and 5 under `ACS 2026`, 7 and 8 under `ACS 2025`, 10 through 12 under `Census 2020` (measured 2026-12-21). Vintage across services is a service name, since `tigerWMS_ACS2012` through `tigerWMS_ACS2026`, `tigerWMS_Census2010`, `tigerWMS_Census2020`, `tigerWMS_Current` and `tigerWMS_CurrentBlocks` are separate services. Boundary vintage is named separately from data vintage, because they are separately wrong.
 
-In 0.2.0, with no geometry dependency:
+In 0.3.0, with no geometry dependency:
 
 - `census.geometry/geojson` returns the FeatureCollection as a String, for a consumer who will hand it to a library that parses GeoJSON text, so only one party pays a parse.
 - `census.geometry/features` returns it parsed as Clojure data.
@@ -365,13 +365,15 @@ Ordered, as beads issues under one epic. Items 1 through 7 are 0.1.0; each later
 
 9. README, CHANGELOG, `doc/` pages for sentinels and for the metadata shapes as dated observations, then 0.1.0 to Clojars.
 
-10. 0.2.0: `census.geometry` (service and group-plus-layer resolution from the MapServer manifest, `geojson`, `features`, `attach`, pagination), `census.geocoder`, `census.dataset`. No geometry dependency enters the closure.
+10. 0.2.0: `census.data/reducible` issues requests as it goes, `:chunk-by` splits a deep geography, and `:census/concurrency` bounds the chunk requests in flight.
 
-11. 0.3.0: `census.relationship`, a timeseries request kind validating required predicates from `variables.json`'s `required` flag rather than hardcoding `time`, and a group-addressing request kind whose width is read from `groups/<GROUP>.json` before the request.
+11. 0.3.0: `census.geometry` (service and group-plus-layer resolution from the MapServer manifest, `geojson`, `features`, `attach`, pagination), `census.geocoder`, `census.dataset`. No geometry dependency enters the closure.
 
-12. `com.dcj/us-census-geo`, its own repository, when the geospatial library exists and is published. Parses what `census.geometry` returns, conforms it to `Featurelike`, joins rows to features. Depends on both and is depended on by neither.
+12. 0.4.0: `census.relationship`, a timeseries request kind validating required predicates from `variables.json`'s `required` flag rather than hardcoding `time`, and a group-addressing request kind whose width is read from `groups/<GROUP>.json` before the request.
 
-13. geo-grid conversion, last and separate. A dependency swap, not a refactor: there is nothing to port from its 70-line census namespace, and the swap removes clj-http and the five `com.dcj.util` SNAPSHOT pins from that path.
+13. `com.dcj/us-census-geo`, its own repository, when the geospatial library exists and is published. Parses what `census.geometry` returns, conforms it to `Featurelike`, joins rows to features. Depends on both and is depended on by neither.
+
+14. geo-grid conversion, last and separate. A dependency swap, not a refactor: there is nothing to port from its 70-line census namespace, and the swap removes clj-http and the five `com.dcj.util` SNAPSHOT pins from that path.
 
 # Re-measured on implementation, 2026-12-21
 
