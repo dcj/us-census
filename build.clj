@@ -8,7 +8,8 @@
             [clojure.tools.build.api :as b]
             [codox.md.build :as doc]
             [deps-deploy.deps-deploy :as dd])
-  (:import [java.util.zip ZipFile]
+  (:import [java.net URI]
+           [java.util.zip ZipFile]
            [javax.xml.parsers DocumentBuilderFactory]))
 
 (def lib 'com.dcj/us-census)
@@ -88,6 +89,46 @@
         (throw (ex-info (str jar-file " pom lacks " (str/join ", " missing))
                         {:jar-file jar-file :entry pom-entry :missing missing}))))))
 
+(def ^:private reachable-repo-hosts
+  "The repository hosts a published pom may name: a consumer reaches each of
+   these without credentials."
+  #{"repo.clojars.org" "repo1.maven.org" "repo.maven.apache.org"})
+
+(defn- pom-repositories
+  "The url of each repository the pom's <repositories> declares, by id."
+  [in]
+  (let [doc  (.parse (.newDocumentBuilder (DocumentBuilderFactory/newInstance)) in)
+        text (fn [^org.w3c.dom.Element e tag]
+               (let [ns (.getElementsByTagName e tag)]
+                 (when (pos? (.getLength ns))
+                   (str/trim (.getTextContent (.item ns 0))))))
+        ^org.w3c.dom.NodeList blocks (.getElementsByTagName doc "repositories")]
+    (into {}
+          (for [i     (range (.getLength blocks))
+                :let  [^org.w3c.dom.Element block (.item blocks (int i))
+                       ^org.w3c.dom.NodeList repos (.getElementsByTagName block "repository")]
+                j     (range (.getLength repos))
+                :let  [^org.w3c.dom.Element r (.item repos (int j))]]
+            [(text r "id") (text r "url")]))))
+
+(defn- check-jar-pom-repositories!
+  "Throw unless every repository the jar's pom names is one a consumer can reach.
+   tools.build copies :mvn/repos into the pom, so a private repository in
+   deps.edn travels to everyone who resolves the published artifact."
+  [{:keys [jar-file]}]
+  (with-open [z (ZipFile. (io/file jar-file))]
+    (let [e     (.getEntry z pom-entry)
+          repos (when e (with-open [in (.getInputStream z e)] (pom-repositories in)))
+          unreachable (into (sorted-map)
+                            (remove (fn [[_ u]]
+                                      (contains? reachable-repo-hosts
+                                                 (some-> u (URI.) (.getHost)))))
+                            repos)]
+      (when (seq unreachable)
+        (throw (ex-info (str jar-file " pom names a repository a consumer cannot reach: "
+                             (str/join ", " (map (fn [[id u]] (str id " at " u)) unreachable)))
+                        {:jar-file jar-file :entry pom-entry :repositories unreachable}))))))
+
 (declare git jar-provenance)
 
 (defn- check-jar-provenance!
@@ -123,6 +164,7 @@
     (check-jar-entry! opts changelog-entry)
     (check-jar-entry! opts license-entry)
     (check-jar-pom! opts)
+    (check-jar-pom-repositories! opts)
     (check-jar-provenance! opts))
   opts)
 

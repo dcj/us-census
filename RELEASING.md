@@ -23,7 +23,9 @@ gh release create vX.Y.Z --title vX.Y.Z --notes-file /tmp/notes.md --latest
 
 ## What `ci` refuses
 
-`ci` fails unless the jar carries `META-INF/LICENSE`, the CHANGELOG among the docs, a pom naming the project description and url, and build provenance naming HEAD.
+`ci` fails unless the jar carries `META-INF/LICENSE`, the CHANGELOG among the docs, a pom naming the project description and url, a pom whose every `<repository>` is one a consumer can reach without credentials, and build provenance naming HEAD.
+
+The repository check is there because `tools.build` copies `:mvn/repos` from `deps.edn` into the generated pom, so a private repository travels to everyone who resolves the published artifact. 0.1.0 shipped that way.
 
 ## What `deploy` refuses
 
