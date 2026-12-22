@@ -149,7 +149,7 @@ A geography the vintage does not carry answers `:no-rows`, which is a value rath
 
 ### Wider or deeper than one request
 
-`census.data/reducible` is the primitive the other two are built over, so a query past the API's 50-variable cap, or over a geography too wide for one request, is reduced a chunk at a time:
+`census.data/reducible` is the primitive the other two are built over. It returns an `IReduceInit`, so a result composes with `transduce` and `into` with no sequence in between, and a query past the API's 50-variable cap is split across requests and stitched back on the columns the server added:
 
 ```clojure
 (require '[census.coerce :as coerce])
