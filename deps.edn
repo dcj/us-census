@@ -37,4 +37,11 @@
                   :extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}
                                com.dcj/util-time {:mvn/version "2.4.0"}
                                tick/tick {:mvn/version "1.0"}}
-                  :main-opts ["-m" "kaocha.runner" "--config-file" "tests.edn"]}}}
+                  :main-opts ["-m" "kaocha.runner" "--config-file" "tests.edn"]}
+
+           ;; tablecloth is what census.dataset adapts to, and it is named here
+           ;; and never in :deps: a consumer who wants census rows inherits none
+           ;; of its transitive closure. census.dataset-test exercises the
+           ;; adapter under -M:test:dataset; its refusal path runs under :test
+           ;; alone.
+           :dataset {:extra-deps {scicloj/tablecloth {:mvn/version "8.024"}}}}}

@@ -225,6 +225,50 @@ A layer is named, never numbered: `Census Tracts` is four layers in that one ser
 
 No namespace here dereferences a feature's geometry, measures a coordinate or constructs one: the geometry a feature arrives with is the identical object it leaves with. Parsing to JTS and anything spatial belong to a separate artifact.
 
+### From an address or a point to GEOIDs
+
+`census.geocoder` is the other direction: it turns an address or a coordinate into the geographies that contain it, and needs no key.
+
+```clojure
+(require '[census.geocoder :as gc])
+
+(def geo (gc/client))
+(def q   {:benchmark "Public_AR_Current" :vintage "Census2020_Current"})
+
+(-> (gc/address geo "1600 Pennsylvania Ave NW, Washington, DC 20500" q)
+    :census/matches first gc/geoids)
+;; => {"States" ["11"] "Counties" ["11001"] "Census Tracts" ["11001980000"] ...}
+
+(gc/geoids (gc/point geo {:x -122.0077889 :y 37.0123466} q))
+;; => {"States" ["06"] "Counties" ["06087"] "Census Tracts" ["06087121200"] ...}
+```
+
+Those GEOIDs are what `census.data` keys a row by and what `census.geometry` keys a feature by, so an address reaches an estimate in two calls.
+
+A benchmark pins the address ranges and a vintage the geographies, and both come from the service: `(gc/benchmarks geo)` and `(gc/vintages geo "Public_AR_Current")`. More than one benchmark reports `isDefault`, so neither this library nor you should treat the default as one thing.
+
+An address the geocoder matches to nothing is not an error:
+
+```clojure
+(gc/address geo "99999 Nowhere Rd, Nowhere, ZZ" q)
+;; => #:census{:outcome :no-match :matches [] ...}
+```
+
+### Rows as a dataset
+
+```clojure
+(require '[census.dataset :as ds])
+
+(ds/as-dataset (d/fetch api acs5 {:level :county :within {:state "06"}
+                                  :variables ["NAME" "B19013_001E"] :moe true}))
+;; _unnamed [58 6]:
+;; |                       NAME | B19013_001E | B19013_001M |
+;; |----------------------------|-------------|-------------|
+;; | Alameda County, California |      126240 |        1364 |
+```
+
+Columns arrive in the order the request asked for them, because a `fetch` response carries that order and a row map does not. tablecloth is read from your own classpath and is in none of this library's dependencies; `as-dataset` without it refuses by naming the coordinate to add.
+
 ### Asking whether a boundary vintage fits the data
 
 A period is a pair of `java.time.LocalDate`s, so the question of whether a level's reference date falls inside the period the data describes is an Allen relation that a library you already hold can answer. `census.interval` hands both sides over, reading that library from your own classpath and depending on neither:
@@ -256,6 +300,8 @@ A period is a pair of `java.time.LocalDate`s, so the question of whether a level
 | `census.cache` | the three-state metadata cache |
 | `census.interval` | a period as a `com.dcj/util-time` or tick interval, read from your own classpath |
 | `census.geometry` | TIGERweb service and layer resolution, GeoJSON as text or data, and the GEOID join |
+| `census.geocoder` | an address or a point to GEOIDs, with `benchmarks` and `vintages` |
+| `census.dataset` | rows as a tablecloth dataset, read from your own classpath |
 
 [doc/walkthrough.md](doc/walkthrough.md) drills from a vintage down to every tract in the nine Bay Area counties, through the sentinels, `geoinfo`, the chunked reducible and `datafy`/`nav`, with every value as the API returned it.
 

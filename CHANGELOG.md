@@ -9,6 +9,13 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
+## [Unreleased]
+
+### Added
+
+- **`census.geocoder`**, an address or a coordinate to the geographies containing it, which is how a caller holding a street address reaches a GEOID this library can key a row by. `benchmarks` and `vintages` come from the service: more than one benchmark reports `isDefault` (measured 2026-12-22), so there is no one default and the pair is named on every call. An address matching nothing is HTTP 200 with an empty `addressMatches` and a point outside every boundary is 200 with an empty `geographies`, so absence arrives as `:census/outcome :no-match` beside `census.data`'s `:no-rows`; a benchmark or vintage the service does not carry is a real 400 whose own sentence the refusal carries. No layer name is read or branched on, because the layer set differs between the two endpoints and moves with the vintage.
+- **`census.dataset`**, rows as a tablecloth dataset, with tablecloth read from the consumer's own classpath and named in a `:dataset` test alias rather than in `:deps`. Columns arrive in the order the request asked for them, because a `fetch` response carries `:census/columns` and a row map carries no order; over rows or a reducible `{:columns [...]}` supplies it, and the columns it does not name follow in the response's own order. Nothing is coerced.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added

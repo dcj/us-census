@@ -1,0 +1,1 @@
+{"result":{"geographies":{},"input":{"vintage":{"isDefault":false,"id":"420","vintageName":"Census2020_Current","vintageDescription":"Census2020 Vintage - Current Benchmark"},"location":{"x":-150.0,"y":30.0},"benchmark":{"isDefault":true,"benchmarkDescription":"Public Address Ranges - Current Benchmark","id":"4","benchmarkName":"Public_AR_Current"}}}}

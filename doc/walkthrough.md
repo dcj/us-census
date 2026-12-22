@@ -334,6 +334,81 @@ tick is the same question in its own vocabulary, and its own rendering of the ex
 
 tick puts the end at the following midnight, covering the same days. Neither library is a dependency of this one, and calling an adapter without its library refuses by naming the coordinate to add.
 
+## Starting from an address instead
+
+Everything so far started from a geography and went down. `census.geocoder` goes the other way, from a street address or a coordinate to the geographies containing it, and needs no key:
+
+```clojure
+(require '[census.geocoder :as gc])
+
+(def geo (gc/client))
+(def q   {:benchmark "Public_AR_Current" :vintage "Census2020_Current"})
+
+(-> (gc/address geo "1600 Pennsylvania Ave NW, Washington, DC 20500" q)
+    :census/matches first gc/geoids
+    (select-keys ["States" "Counties" "Census Tracts"]))
+;; => {"States" ["11"] "Counties" ["11001"] "Census Tracts" ["11001980000"]}
+```
+
+A benchmark pins which address ranges are searched and a vintage pins which geographies are reported, and both are read from the service rather than guessed:
+
+```clojure
+(map #(select-keys % ["benchmarkName" "isDefault"]) (gc/benchmarks geo))
+;; => ({"benchmarkName" "Public_AR_Current"    "isDefault" true}
+;;     {"benchmarkName" "Public_AR_ACS2026"    "isDefault" false}
+;;     {"benchmarkName" "Public_AR_LUCA"       "isDefault" true}
+;;     {"benchmarkName" "Public_AR_Census2020" "isDefault" false})
+```
+
+Two of them say `isDefault`. There is no one default to fall back on, so the pair is named on every call.
+
+Give it a point instead of an address, and it answers the same way. Feeding back the interior point `geoinfo` published for Santa Cruz County earlier:
+
+```clojure
+(-> (gc/point geo {:x -122.0077889 :y 37.0123466} q)
+    gc/geoids
+    (select-keys ["States" "Counties" "Census Tracts"]))
+;; => {"States" ["06"] "Counties" ["06087"] "Census Tracts" ["06087121200"]}
+```
+
+`06087` is the county this walkthrough has been working in, arrived at from a coordinate through a different host entirely. Those GEOIDs are the same keys `census.data` gives a row and `census.geometry` gives a feature, so an address reaches an estimate in two calls.
+
+An address matching nothing is a value, not an error, as a geography absent from a vintage is:
+
+```clojure
+(gc/address geo "99999 Nowhere Rd, Nowhere, ZZ" q)
+;; => #:census{:outcome :no-match :matches [] ...}
+```
+
+A benchmark or vintage the service does not carry is a real HTTP 400, and the refusal carries the server's own sentence:
+
+```clojure
+(gc/address geo "1600 Pennsylvania Ave NW" (assoc q :benchmark "NOPE"))
+;; :census/kind :bad-query, :census/errors ["Invalid benchmark in request"]
+```
+
+## The same rows as a dataset
+
+```clojure
+(require '[census.dataset :as ds]
+         '[tablecloth.api :as tc])     ;; yours, not ours
+
+(def counties (d/fetch api acs5 {:level :county :within {:state "06"}
+                                 :variables ["NAME" "B19013_001E"] :moe true}))
+
+(tc/column-names (ds/as-dataset counties))
+;; => ("NAME" "B19013_001E" "B19013_001M" "state" "county" "GEOID")
+
+(tc/shape (ds/as-dataset counties))
+;; => [58 6]
+```
+
+The columns arrive in the order the request asked for them, including the margin `:moe true` added and the GEOID the library derived, because a `fetch` response carries `:census/columns` and a row map carries no order at all. Over `rows` or a `reducible`, `{:columns [...]}` supplies it, and the columns it does not name follow in the response's own order rather than the row maps' iteration.
+
+Nothing is coerced here either: the values are the API's own strings, and `census.coerce/numeric` is how that changes, before this call as a transducer or after it on the dataset's own columns.
+
+tablecloth is 35 transitive artifacts and is read from your own classpath, not from this library's dependencies. Without it, `as-dataset` refuses by naming the coordinate to add.
+
 ## Following a row back to what it means
 
 Every row carries `datafy` and `nav` as metadata, so it stays a plain map and a caller who never navigates pays nothing:
