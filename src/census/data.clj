@@ -1,5 +1,5 @@
 (ns census.data
-  "The data call: the request grammar over the geography planner, the chunked fetch and its stitch, the row builders, and the datafy and nav each row carries."
+  "The data call: the request grammar over the geography planner and over the predicates a timeseries dataset declares, the chunked fetch and its stitch, the row builders, and the datafy and nav each row carries."
   (:require [census.catalog :as catalog]
             [census.client :as client]
             [census.geography :as geography]
@@ -120,12 +120,149 @@
       vars)))
 
 ;; ---------------------------------------------------------------------------
+;; The predicates a timeseries dataset declares
+
+(def ^:private geography-predicate-names
+  "The two predicates a dataset declares for its own geography, which the planner
+  writes from :level and :within and a verbatim :census/for carries whole."
+  #{"for" "in"})
+
+(def ^:private datetime-point
+  "One end of a datetime predicate's value, written as the API reads it: a year,
+  a year and a month, a year and a quarter as Qn, or a year, a month and a day.
+  Measured 2026-12-22 against timeseries/eits/qtax: `2024-Q1` is read and
+  `2024-q1` answers `unsupported date/time format`, so the Q is a capital."
+  #"\d{4}(?:-(?:Q\d|\d{2}(?:-\d{2})?))?")
+
+(def ^:private component-order
+  "The order the components a point writes are named in, for a message. A name a
+  dataset declares that is not here follows them, so a component the Bureau adds
+  is still named rather than dropped."
+  ["year" "quarter" "month" "day"])
+
+(defn- point-components
+  "Returns the component names one point writes, read off the point itself rather
+  than from a fixed vocabulary: the second part is a quarter where it is written
+  Qn and a month otherwise. No timeseries dataset declares a day (surveyed
+  2026-12-22), and the API refuses a part after a quarter."
+  [point]
+  (let [[_ second-part third-part] (str/split point #"-")]
+    (cond-> ["year"]
+      second-part (conj (if (str/starts-with? second-part "Q") "quarter" "month"))
+      third-part  (conj "day"))))
+
+(defn- datetime-points
+  "Returns the points one datetime value names, or nil where it is none of the
+  forms the API reads: a point, `from` a point, `to` a point, or `from` a point
+  `to` another. All four verified against timeseries/poverty/saipe on
+  2026-12-22, where `*` is not among them."
+  [value]
+  (let [parts (str/split (str/trim value) #"\s+")]
+    (case (mapv #(if (re-matches datetime-point %) :point %) parts)
+      [:point]                    [(nth parts 0)]
+      ["from" :point]             [(nth parts 1)]
+      ["to" :point]               [(nth parts 1)]
+      ["from" :point "to" :point] [(nth parts 1) (nth parts 3)]
+      nil)))
+
+(defn- accepted-components
+  "Returns the components a declaration carries as true, named as it names them,
+  so a component this library has no word for is still reported."
+  [accepts]
+  (let [declared (into #{} (keep (fn [[k v]] (when (true? v) k))) accepts)
+        known    (filterv declared component-order)]
+    (into known (sort (remove (set known) declared)))))
+
+(defn- point-problem
+  "Returns what the dataset refuses about one point, or nil: a component its own
+  datetime sub-map does not carry as true. A dataset accepting a year refuses a
+  month, which the API answers as `error: unexpected month in date/time
+  predicate` (measured 2026-12-22 against timeseries/poverty/saipe)."
+  [nm point accepts]
+  (let [written (point-components point)
+        refused (remove #(true? (get accepts %)) written)]
+    (when (seq refused)
+      (str "it accepts " nm " as "
+           (if-let [ok (seq (accepted-components accepts))]
+             (str/join " and " ok)
+             "no component at all")
+           ", and " point " names a " (str/join " and a " refused)))))
+
+(defn- datetime-problem
+  "Returns what is wrong with one datetime predicate's value, or nil. A dataset
+  serving the predicate no datetime sub-map constrains no component, so only the
+  form is read."
+  [nm value accepts]
+  (if-let [points (datetime-points value)]
+    (when accepts
+      (first (keep #(point-problem nm % accepts) points)))
+    (str nm " " (pr-str value) " is not a date the API reads, which is a year,"
+         " a year and a month as 2024-01, or either of those after `from`, after"
+         " `to`, or as `from 2020 to 2022`")))
+
+(defn- predicate-problems
+  "Returns every problem the dataset's own declaration settles about one
+  request's predicates, as the clauses of one refusal."
+  [gets predicates {:census/keys [names required predicate-only datetime]}]
+  (let [supplied (into (set gets) (keys predicates))
+        named    (fn [ks] (str/join ", " (map pr-str (sort ks))))
+        missing  (remove supplied required)
+        unknown  (remove names (keys predicates))
+        geo      (filter geography-predicate-names (keys predicates))
+        in-get   (filter predicate-only gets)
+        clauses  (cond-> []
+                   (seq missing)
+                   (conj (str "it requires " (named missing)
+                              ", which this request carries in neither :variables"
+                              " nor :predicates"))
+
+                   (seq unknown)
+                   (conj (str "it declares no predicate named " (named unknown)))
+
+                   (seq geo)
+                   (conj (str (named geo) " names the geography, which this library writes from"
+                              " :level and :within, and a verbatim one goes in :census/for"))
+
+                   (seq in-get)
+                   (conj (str "it serves " (named in-get) " as a predicate only, so :predicates"
+                              " carries it and :variables does not")))]
+    (into clauses
+          (keep (fn [[nm v]] (when (contains? datetime nm)
+                               (datetime-problem nm v (get datetime nm)))))
+          predicates)))
+
+(defn- sent-predicates
+  "Returns one request's predicates as the API's own query parameters, an integer
+  value as the digits it prints."
+  [request]
+  (into {} (map (fn [[k v]] [k (str v)])) (:predicates request)))
+
+(defn- checked-predicates
+  "Returns predicates, refusing in one message every problem the dataset's own
+  variables.json settles: a required predicate the request supplies nowhere, a
+  predicate the document declares no variable for, a date outside the components
+  that predicate accepts, a geography written as a predicate, and a
+  predicate-only variable in the get list. The API names one missing predicate
+  per refusal, so a request short of several is one round trip each until the
+  declaration is read instead."
+  [predicates dataset gets declared]
+  (let [problems (predicate-problems gets predicates declared)]
+    (when (seq problems)
+      (throw (ex-info (str "The dataset " (catalog/dataset-path dataset)
+                           " refuses this request: " (str/join "; " problems) ".")
+                      #:census{:kind       :timeseries
+                               :dataset    dataset
+                               :predicates predicates
+                               :problems   (vec problems)})))
+    predicates))
+
+;; ---------------------------------------------------------------------------
 ;; One request
 
 (defn- data-query
-  [plan gets descriptive?]
+  [plan gets {:keys [descriptive? predicates]}]
   (let [{for-pred :census/for in-pred :census/in ucgid :census/ucgid} plan]
-    (cond-> {"get" (str/join "," gets)}
+    (cond-> (into {"get" (str/join "," gets)} predicates)
       for-pred     (assoc "for" for-pred)
       in-pred      (assoc "in" in-pred)
       ucgid        (assoc "ucgid" ucgid)
@@ -133,11 +270,12 @@
 
 (defn- fetch-chunk
   "Sends one chunk of the get list and returns its header, its label row where
-  the request asked for one, and its rows as the API's own vectors."
-  [fetcher path plan gets descriptive?]
+  the request asked for one, and its rows as the API's own vectors. opts carries
+  :descriptive? and the :predicates every request of one execution sends."
+  [fetcher path plan gets {:keys [descriptive?] :as opts}]
   (let [{:census/keys [outcome body uri]}
         (client/request-body fetcher #:census{:path   path
-                                              :query  (data-query plan gets descriptive?)
+                                              :query  (data-query plan gets opts)
                                               :keyed? true})]
     (if (= :no-rows outcome)
       {:outcome :no-rows :uri uri}
@@ -379,7 +517,7 @@
   "Returns {:values :uri} for one parent level, by querying that level under the
   parents above it in the target's own chain and reading the component column it
   carries for itself. One request, and it is counted."
-  [{:keys [fetcher reg path request plan]} nm sent]
+  [{:keys [fetcher reg path request plan predicates enumeration-gets]} nm sent]
   (let [above  (into #{} (comp (take-while #(not= nm %)) (map schema/level-key))
                      (:census/components plan))
         within (not-empty (select-keys (:within request) above))
@@ -388,7 +526,7 @@
                                      (some? (:validate request)) (assoc :validate (:validate request))))
         column (peek (:census/components plan))
         _      (swap! sent inc)
-        chunk  (fetch-chunk fetcher path plan [enumeration-variable] false)]
+        chunk  (fetch-chunk fetcher path plan enumeration-gets {:predicates predicates})]
     (if (= :no-rows (:outcome chunk))
       {:values [] :uri (:uri chunk)}
       (let [i (get (into {} (map-indexed (fn [i c] [c i])) (:columns chunk)) column)]
@@ -414,24 +552,65 @@
 ;; ---------------------------------------------------------------------------
 ;; The one execution path
 
+(def ^:private no-geography-plan
+  "The geography half of a request that names none, which a timeseries dataset
+  permits: timeseries/eits/ftd answers a query carrying its required predicates
+  and no `for` at all (measured 2026-12-22)."
+  #:census{:components nil})
+
+(defn- timeseries?
+  "True for a dataset value carrying no vintage, which is what makes a request a
+  timeseries request. The dataset value says it, so nothing is fetched to decide
+  it: `census.catalog/dataset-path` already addresses such a value by its path
+  alone, and in the catalog the entries carrying no c_vintage are exactly those
+  carrying c_isTimeseries (measured 2026-12-21)."
+  [dataset]
+  (nil? (:census/vintage dataset)))
+
 (defn- prepare
   "Returns what one execution needs before its first data request: the validated
-  request, the registry, the base plan, the dataset's path, the get list and
-  whether a label row was asked for. Everything it reads is metadata, which needs
-  no key."
+  request, the registry, the base plan, the dataset's path, the get list, the
+  predicates a timeseries request carries and whether a label row was asked for.
+  Everything it reads is metadata, which needs no key."
   [fetcher dataset request]
-  (let [request   (schema/validate schema/Request request #:census{:kind :data})
-        _         (refuse-unsplittable! request)
-        verbatim? (boolean (or (:census/for request) (:census/ucgid request)))
-        reg       (when-not verbatim? (geography/levels fetcher dataset))]
-    {:fetcher      fetcher
-     :dataset      dataset
-     :request      request
-     :reg          reg
-     :plan         (geography/plan reg request)
-     :path         (catalog/dataset-path dataset)
-     :gets         (get-list fetcher dataset request)
-     :descriptive? (boolean (:descriptive request))}))
+  (let [ts?        (timeseries? dataset)
+        request    (schema/validate (if ts? schema/TimeseriesRequest schema/Request)
+                                    request #:census{:kind :data})
+        _          (refuse-unsplittable! request)
+        verbatim?  (boolean (or (:census/for request) (:census/ucgid request)))
+        addressed? (boolean (or verbatim? (:level request) (:census/sumlevel request)))
+        ;; :within carries the parents a level sits inside, so without a level
+        ;; there is nothing for them to be parents of. Unrefused they reach no
+        ;; `in` predicate and the query answers for the whole nation, which is a
+        ;; wrong answer rather than a refused one.
+        _          (when (and (seq (:within request)) (not addressed?))
+                     (throw (ex-info (str ":within names the parents a level sits inside, and this"
+                                          " request names no level: " (pr-str (:within request))
+                                          ". Add :level, or :census/sumlevel, or address the"
+                                          " geography with :census/for.")
+                                     #:census{:kind :data :within (:within request)
+                                              :request request})))
+        reg        (when (and addressed? (not verbatim?)) (geography/levels fetcher dataset))
+        gets       (get-list fetcher dataset request)
+        declared   (when (and ts? (not (false? (:validate request))))
+                     (variables/predicates fetcher dataset))
+        predicates (when ts?
+                     (cond-> (sent-predicates request)
+                       declared (checked-predicates dataset gets declared)))]
+    {:fetcher           fetcher
+     :dataset           dataset
+     :request           request
+     :reg               reg
+     :plan              (if addressed? (geography/plan reg request) no-geography-plan)
+     :path              (catalog/dataset-path dataset)
+     :gets              gets
+     :predicates        predicates
+     ;; A required predicate the caller satisfied through the get list is
+     ;; required of the enumeration request too, which carries its own.
+     :enumeration-gets  (into [enumeration-variable]
+                              (filter (set gets))
+                              (sort (:census/required declared)))
+     :descriptive?      (boolean (:descriptive request))}))
 
 (defn- context
   "Returns what a row's nav and a response's nav close over. Every geography
@@ -450,10 +629,11 @@
   variable chunk of one geography is sent before a row of it exists, because a
   straddling get list carries the first variables in one chunk and the rest in
   another and the stitch joins them on the columns the server added."
-  [{:keys [fetcher path gets descriptive?]} plan sent]
-  (let [fetched (reduce (fn [acc chunk-gets]
+  [{:keys [fetcher path gets descriptive? predicates]} plan sent]
+  (let [opts    {:descriptive? descriptive? :predicates predicates}
+        fetched (reduce (fn [acc chunk-gets]
                           (swap! sent inc)
-                          (let [r (fetch-chunk fetcher path plan chunk-gets descriptive?)]
+                          (let [r (fetch-chunk fetcher path plan chunk-gets opts)]
                             (cond-> (conj acc r)
                               (= :no-rows (:outcome r)) reduced)))
                         []
@@ -650,6 +830,19 @@
   says, and carries datafy and nav in its metadata, where nav fetches on the
   call and not before.
 
+  A dataset carrying no :census/vintage is a timeseries dataset, and its request
+  is a different kind. It carries :predicates, a map from the API's own predicate
+  name to its value, as {\"time\" \"2022\"}, and it addresses a geography or
+  names none. Which predicates it must carry is the dataset's own declaration in
+  variables.json, which `census.variables/predicates` reads and this call
+  validates the request against before it sends one: a request short of several
+  predicates is refused once naming all of them, where the API names one of them
+  per round trip, and a predicate the dataset declares no variable for is refused
+  too. A datetime predicate takes a year, a year and a month as \"2024-01\" where
+  the declaration accepts a month, and either of those after `from`, after `to`,
+  or as \"from 2020 to 2022\"; it comes back as a column of the response.
+  {:validate false} sends the predicates as written and reads no declaration.
+
   :chunk-by names a parent level in the target level's requires chain, which
   splits the query into one request per value of that parent: {:level :tract
   :within {:state \"06\"} :chunk-by :county} enumerates the counties of state 06
@@ -683,6 +876,11 @@
   :census/rows are the API's own vectors of Strings and nils, :census/labels
   is the label row descriptive=true adds, and :census/requests is the number of
   data requests sent. The map carries datafy and nav in its metadata.
+
+  A dataset carrying no :census/vintage is a timeseries dataset, whose required
+  predicates travel in :predicates and are validated against the dataset's own
+  declaration; `reducible` documents the kind, and :census/vintage and
+  :census/period are nil for one.
 
   One geography, so one `for` predicate: a request carrying :chunk-by is refused
   and named to `reducible` and `rows`, which issue a request per parent and hold

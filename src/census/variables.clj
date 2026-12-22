@@ -83,12 +83,16 @@
   [fetcher dataset name]
   (trim-keys (fetch-json fetcher dataset (variable-path dataset name))))
 
+(defn- variables-path
+  [ds]
+  (str (catalog/dataset-path ds) "/variables.json"))
+
 (defn variables
   "Returns the dataset's whole variables.json as a map from variable name to its
    definition, read through a Reader over the response stream and cached
    nowhere: 2023/acs/acs5 serves 10,457,748 bytes of it (measured 2026-12-21)."
   [fetcher dataset]
-  (let [path (str (catalog/dataset-path dataset) "/variables.json")]
+  (let [path (variables-path dataset)]
     (with-open [in (inflated (client/request-stream fetcher #:census{:path path :keyed? false}))
                 r  (io/reader in :encoding "UTF-8")]
       (get (json/read r :key-fn str/trim) "variables"))))
@@ -107,6 +111,62 @@
   (-> (fetch-json fetcher dataset (group-path dataset name))
       (get "variables" {})
       (update-vals trim-keys)))
+
+;; -- what a dataset declares about its predicates -----------------------------
+
+(def ^:private required-value
+  "The value of the `required` field that names a predicate a request must carry.
+   The field is a String, and it takes a second value, \"default displayed\",
+   which the Foreign Trade program_code and several of the Business Dynamics
+   dimensions carry (read 2026-12-22): a test of the field's truth rather than of
+   its value treats the two alike and requires what the API does not."
+  "true")
+
+(def ^:private datetime-type
+  "The predicateType of a predicate whose value is a date, which is what carries
+   the datetime sub-map saying which components it accepts."
+  "datetime")
+
+(defn- declaration
+  "Returns the predicate declaration of one variables.json `variables` map."
+  [vars]
+  (reduce-kv (fn [acc nm v]
+               (cond-> (update acc :census/names conj nm)
+                 (= required-value (get v "required"))
+                 (update :census/required conj nm)
+
+                 (true? (get v "predicateOnly"))
+                 (update :census/predicate-only conj nm)
+
+                 (= datetime-type (get v "predicateType"))
+                 (assoc-in [:census/datetime nm] (get v "datetime"))))
+             #:census{:names #{} :required #{} :predicate-only #{} :datetime {}}
+             vars))
+
+(defn predicates
+  "Returns what a dataset's variables.json declares about the predicates a
+   request carries: #:census{:names :required :predicate-only :datetime}.
+   :census/names is every variable the document declares, :census/required those
+   whose `required` field is \"true\", :census/predicate-only those marked
+   predicateOnly, which the API answers `error: unknown variable` for in a get
+   list (measured 2026-12-22), and :census/datetime a map from the name of each
+   predicate whose predicateType is datetime to the components its own datetime
+   sub-map accepts, which is nil where it serves none.
+
+   This is what makes a timeseries request validatable before it is sent: the
+   dataset says which predicates it requires and which components its date
+   accepts, and both differ per dataset. Derived from the whole variables.json,
+   which `variables` streams and holds nowhere; the derivation is held under the
+   fetcher's own cache, keyed on the dataset's `modified` field, so it costs one
+   read per dataset per client."
+  [fetcher dataset]
+  (let [path (variables-path dataset)
+        c    (:census/cache fetcher)
+        k    (if-some [m (catalog/modified fetcher dataset)]
+               ["predicates" path m]
+               ["predicates" path])]
+    (or (cache/lookup c k)
+        (cache/store! c k (declaration (variables fetcher dataset))))))
 
 ;; -- the fields a definition carries ------------------------------------------
 

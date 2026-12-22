@@ -9,6 +9,17 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
+## [Unreleased]
+
+### Added
+
+- **`census.relationship`**, the files that tie a geography of one vintage to another and a non-nesting level to a parent at all. Almost nothing about them is uniform, so the reader reads each file's own shape: the delimiter comes from the first line, a byte order mark is stripped where there is one, a quoted field carrying a comma stays one field, column names can be supplied for a file whose data starts on line one, and `:encoding` is named for the three under `rel/` that are ISO-8859-1 while the host sends no charset (all measured 2026-12-22). `reducible` reads a line at a time, so a national file is never held.
+- **The timeseries request kind.** A dataset carrying no vintage requires predicates declared in its own `variables.json`, read rather than assumed: `required` is the String `"true"` and `"default displayed"` is not required, `timeseries/eits/ftd` requires six predicates beside `time`, and every missing one is named in a single refusal where the API names one at a time. The components `time` accepts are the declaration's own: nine datasets accept a quarter as `2024-Q1` and none accepts a day (surveyed 2026-12-22).
+
+### Fixed
+
+- **A `:within` naming no level is refused.** On a timeseries request it reached no `in` predicate and the query answered for the whole nation, which is a wrong answer rather than a refused one.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

@@ -409,6 +409,52 @@ Nothing is coerced here either: the values are the API's own strings, and `censu
 
 tablecloth is 35 transitive artifacts and is read from your own classpath, not from this library's dependencies. Without it, `as-dataset` refuses by naming the coordinate to add.
 
+## A series rather than a vintage
+
+Everything so far pinned a vintage. A timeseries dataset carries none, and requires predicates of its own instead, which the library reads from that dataset's own `variables.json`:
+
+```clojure
+(def saipe #:census{:dataset "timeseries/poverty/saipe"})
+
+(census.catalog/period saipe)   ;; => nil, because a product rule covers it and guesses at nothing
+
+(d/rows api saipe {:level :state :variables ["NAME" "SAEPOVALL_PT"]
+                   :predicates {"time" "2022"}})
+;; => [{"NAME" "Alabama" "SAEPOVALL_PT" "798469" "time" "2022" "state" "01" "GEOID" "01"}
+;;     {"NAME" "California" "SAEPOVALL_PT" "4673718" "time" "2022" "state" "06" "GEOID" "06"} ...]
+```
+
+`time` arrives as a column, and the GEOID is derived as it is anywhere else, so a series joins to the Bay Area rows and to the polygons on the same key.
+
+Which predicates a dataset requires is its own business and varies widely: `saipe` requires `time` alone, `timeseries/asm/state` requires `time` and `NAICS`, and `timeseries/eits/ftd` requires six beside `time`. A request missing any of them is refused with all of them named at once, where the API answers one at a time.
+
+So is which components `time` accepts:
+
+```clojure
+(d/rows api saipe {:level :state :variables ["NAME"] :predicates {"time" "2022-Q1"}})
+;; refused: it accepts time as year, and 2022-Q1 names a quarter
+```
+
+Nine timeseries datasets do accept a quarter, written `2024-Q1` with a capital Q. Neither the components nor the required predicates are a vocabulary this library carries; both are read from the dataset.
+
+## Tying one vintage to another
+
+A 2020 tract is not a 2010 tract, and nothing in a row says how they relate. The relationship files do:
+
+```clojure
+(require '[census.relationship :as rel])
+
+(def files (rel/client))
+(def ct    #:census{:vintage "rel2022" :file "acs22_cousub22_tract22_st09.txt"})
+
+(rel/geoid-pairs files ct nil)
+;; => (["0911001080" "09110528100"] ...)
+```
+
+The pairs are the two GEOID columns of a file that has exactly two, and `rows` is what reads one that does not. `reducible` reads a line at a time off the stream, so a national file is never held, and a fold that stops early closes the body where it stopped.
+
+Almost nothing about these files is uniform, and the reader reads each file's own shape rather than assuming one: the delimiter comes from the first line, a byte order mark is stripped where there is one, a quoted field carrying a comma stays one field, and column names can be supplied for a file whose data starts on line one. Three files under `rel/` are ISO-8859-1 while the host sends `text/plain` with no charset at all, so those are read with `{:encoding "ISO-8859-1"}`; read as UTF-8 they answer `San Sebasti\uFFFDn` and no error.
+
 ## Following a row back to what it means
 
 Every row carries `datafy` and `nav` as metadata, so it stays a plain map and a caller who never navigates pays nothing:

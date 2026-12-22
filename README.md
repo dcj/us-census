@@ -225,6 +225,38 @@ A layer is named, never numbered: `Census Tracts` is four layers in that one ser
 
 No namespace here dereferences a feature's geometry, measures a coordinate or constructs one: the geometry a feature arrives with is the identical object it leaves with. Parsing to JTS and anything spatial belong to a separate artifact.
 
+### A timeseries dataset
+
+A timeseries dataset carries no vintage and requires predicates of its own, which the library reads from that dataset's `variables.json` rather than assuming:
+
+```clojure
+(def saipe #:census{:dataset "timeseries/poverty/saipe"})
+
+(d/rows api saipe {:level :state :variables ["NAME" "SAEPOVALL_PT"]
+                   :predicates {"time" "2022"}})
+;; => [{"NAME" "Alabama" "SAEPOVALL_PT" "798469" "time" "2022" "state" "01" "GEOID" "01"} ...]
+```
+
+`time` comes back as a column. `{"time" "from 2020 to 2022"}` answers one row per period per geography. Which predicates a dataset requires varies: `timeseries/eits/ftd` requires six beside `time`, and a request missing any of them is refused with all of them named, where the API names one at a time. Which components `time` accepts varies too, so a dataset declaring only a year refuses `2022-Q1`, and the nine quarterly datasets take `2024-Q1`.
+
+### The relationship files
+
+These tie a geography of one vintage to another, and a non-nesting level such as a ZCTA to a parent at all:
+
+```clojure
+(require '[census.relationship :as rel])
+
+(def files (rel/client))
+(def ct    #:census{:vintage "rel2022" :file "acs22_cousub22_tract22_st09.txt"})
+
+(rel/columns files ct)
+;; => ["OID_COUSUB_22" "GEOID_COUSUB_22" "NAMELSAD_COUSUB_22" ... "GEOID_TRACT_22" ...]
+
+(rel/geoid-pairs files ct nil)      ;; the two GEOID columns, as pairs
+```
+
+`rel/reducible` reads a line at a time, so a national file is never held. Almost nothing about these files is uniform: the delimiter is read from the first line, a byte order mark is stripped where there is one, quoting is honored, and three of them are ISO-8859-1 while the host sends no charset, so `{:encoding "ISO-8859-1"}` is how those are read.
+
 ### From an address or a point to GEOIDs
 
 `census.geocoder` is the other direction: it turns an address or a coordinate into the geographies that contain it, and needs no key.
@@ -302,6 +334,7 @@ A period is a pair of `java.time.LocalDate`s, so the question of whether a level
 | `census.geometry` | TIGERweb service and layer resolution, GeoJSON as text or data, and the GEOID join |
 | `census.geocoder` | an address or a point to GEOIDs, with `benchmarks` and `vintages` |
 | `census.dataset` | rows as a tablecloth dataset, read from your own classpath |
+| `census.relationship` | the relationship files, their URLs and a reader that reads each file's own shape |
 
 [doc/walkthrough.md](doc/walkthrough.md) drills from a vintage down to every tract in the nine Bay Area counties, through the sentinels, `geoinfo`, the chunked reducible and `datafy`/`nav`, with every value as the API returned it.
 

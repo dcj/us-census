@@ -34,7 +34,7 @@ A Clojure library for obtaining US Census Bureau data: the Data API in full, the
 | `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` | 0.5.0 |
 | `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath | 0.5.0 |
 | `census.interval` | the `com.dcj/util-time` and tick adapters, resolved the same way | 0.3.0 |
-| `census.relationship` | relationship-file URLs and the pipe-delimited reader | 0.6.0 |
+| `census.relationship` | relationship-file URLs and the delimited reader | 0.6.0 |
 
 All `.clj`. ClojureScript shares none of the four load-bearing pieces (`java.net.http`, a JVM JSON parser, the `java.net.URI` constructor, `GZIPInputStream`), and the central function would return a value on the JVM and a promise in a browser, which is two libraries in one file.
 
@@ -273,6 +273,20 @@ A benchmark pins the address ranges searched and a vintage pins the geographies 
 An address the geocoder matches to nothing is HTTP 200 with an empty `addressMatches`, and a point outside every boundary is 200 with an empty `geographies`, so absence is a value here as it is at 204: `:census/outcome :no-match` beside `census.data`'s `:no-rows`. A benchmark or vintage the service does not carry is a real HTTP 400 whose `errors` array names which of the two was wrong, which is why it is sent rather than validated locally: `census.geography` validates a hierarchy locally for the opposite reason, that one English sentence there covers three distinct causes.
 
 The layer set is not fixed. It differs between the address and coordinate endpoints, and it moves with the vintage: the congressional district and state legislative district layers carry the numbered session in their names, so nothing reads or branches on a layer name.
+
+**The relationship files are flat files, and almost nothing about them is uniform.** They are how a geography of one vintage is tied to another and how a non-nesting level is tied to a parent at all, which section 4 refuses locally and points here for. Probed 2026-12-22 under `www2.census.gov/geo/docs/maps-data/data/`, which needs no key:
+
+Four vintages, `rel`, `rel2020`, `rel2022` and `rel2024`, and only `rel2020` has entity directories; `rel2022` and `rel2024` are flat and hold `acs2x_*` files for Connecticut's planning regions alone, while `rel` mixes files and subdirectories. One file per state and one national file is the `rel2020` pattern and not a rule: `rel2020/zcta520/` is national only and holds several target entities in one directory, so the directory does not determine the file and the name is given.
+
+The reader is not pipe-delimited, which is what that row in section 2 used to say. The `tab20_*` and `acs2x_*` families are pipe-delimited and carry a UTF-8 byte order mark; `2020_Census_Tract_to_2020_PUMA.txt` is comma-delimited; `rel/ua_county_rel_10.txt` is comma-delimited, CRLF, carries no byte order mark and quotes a field containing a comma; and `rel/trf_txt/ak02trf.txt` has no header line at all, its names living in the sibling `rel/trfheader.txt`. So the delimiter is read from the first line, a byte order mark is stripped where there is one, quoting is honored, and the column names can be supplied.
+
+**Three of these files are ISO-8859-1 and the host says nothing about it.** `ua_county_rel_10.txt`, `ua_place_rel_10.txt` and `ua_zcta_rel_10.txt` carry Puerto Rico and Colorado place names in high bytes, and `content-type` is `text/plain` with no charset on every file. Java's decoder replaces a byte it cannot read rather than refusing it, so reading one as UTF-8 answers `San Sebasti\uFFFDn` and no error at all. The encoding is therefore the caller's to name, and the default is UTF-8 because the pipe families are. `ua_zcta_rel_10.txt` is the ZCTA join section 4 names these files for, so this is not a corner.
+
+**The index cannot be read.** The host answers 200 with `text/html` both for a real directory listing and for a WAF refusal, repeatably, so a listing read cannot be told from a rejection by status or content type. A file is addressed by its path parts and its existence is the host's to answer with a 404.
+
+**A timeseries request is a different kind, and `time` is not the whole of it.** Section 5 says its `time` is a required predicate read from the dataset's own `variables.json`. Probed 2026-12-22, `required` is the String `"true"` and takes a second value, `"default displayed"`, which is not required; and the datasets that require more than `time` are common rather than exceptional: `timeseries/eits/ftd` requires six predicates beside it. So the declaration is read and every missing predicate is named in one refusal, where the API names one at a time.
+
+The components `time` accepts are the declaration's own and not a vocabulary. Three sub-maps appear across the 71 timeseries datasets: `{"year": true, "month": true}`, `{"year": true}`, and `{"year": true, "quarter": true}` on nine of them. None declares a day. A quarter is written `2024-Q1` with a capital Q, which `2024-q1` is refused for as `unsupported date/time format`, and a month against a quarterly dataset is refused as `unexpected month in date/time predicate`.
 
 **Why a second artifact rather than a namespace.** Two reasons, both about scheduling and about who pays, and neither about whether the geospatial library can be published: that document says the destination is Clojars for everything and the private repository is a waypoint.
 

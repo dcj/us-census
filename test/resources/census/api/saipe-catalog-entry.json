@@ -1,0 +1,158 @@
+{
+  "@context": "https://project-open-data.cio.gov/v1.1/schema/catalog.jsonld",
+  "@id": "https://api.census.gov/data/timeseries/poverty/saipe.json",
+  "@type": "Catalog",
+  "homepage": "https://www.census.gov/developer/",
+  "conformsTo": {
+    "@id": "https://project-open-data.cio.gov/v1.1/schema",
+    "@type": "Standard"
+  },
+  "describedBy": "https://project-open-data.cio.gov/v1.1/schema/catalog.json",
+  "dataset": [
+    {
+      "c_dataset": [
+        "timeseries",
+        "poverty",
+        "saipe"
+      ],
+      "c_geographyLink": "https://api.census.gov/data/timeseries/poverty/saipe/geography.json",
+      "c_variablesLink": "https://api.census.gov/data/timeseries/poverty/saipe/variables.json",
+      "c_tagsLink": "https://api.census.gov/data/timeseries/poverty/saipe/tags.json",
+      "c_examplesLink": "https://api.census.gov/data/timeseries/poverty/saipe/examples.json",
+      "c_groupsLink": "https://api.census.gov/data/timeseries/poverty/saipe/groups.json",
+      "c_sorts_url": "https://api.census.gov/data/timeseries/poverty/saipe/sorts.json",
+      "c_isTimeseries": true,
+      "c_isAvailable": true,
+      "@type": "Dataset",
+      "title": "Time Series Small Area Income and Poverty Estimates: State and County",
+      "rights": "public",
+      "bureauCode": [
+        "006:07"
+      ],
+      "description": "Small Area Income and Poverty Estimates: State and County",
+      "distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "accessURL": "https://api.census.gov/data/timeseries/poverty/saipe",
+          "description": "API endpoint",
+          "format": "API",
+          "mediaType": "application/json",
+          "title": "API endpoint"
+        }
+      ],
+      "contactPoint": {
+        "fn": "Small Area Income and Poverty Estimates",
+        "hasEmail": "mailto:sehsd.saipe@census.gov"
+      },
+      "identifier": "https://api.census.gov/data/id/SAIPESTATECOUNTY",
+      "keyword": [
+        "census"
+      ],
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modified": "2019-12-02 09:29:53.0",
+      "programCode": [
+        "006:004"
+      ],
+      "references": [
+        "https://www.census.gov/developers/"
+      ],
+      "temporal": [
+        {
+          "@type": "PeriodOfTime",
+          "description": "2025/2025"
+        }
+      ],
+      "spatial": [
+        {
+          "@type": "Location",
+          "description": "US"
+        }
+      ],
+      "publisher": {
+        "@type": "org:Organization",
+        "name": "U.S. Census Bureau",
+        "subOrganizationOf": {
+             "@type": "org:Organization",
+             "name": "U.S. Department Of Commerce",
+             "subOrganizationOf": {
+                 "@type": "org:Organization",
+                 "name": "U.S. Government"
+             }
+         }
+      }
+    },
+    {
+      "c_dataset": [
+        "timeseries",
+        "poverty",
+        "saipe",
+        "schdist"
+      ],
+      "c_geographyLink": "https://api.census.gov/data/timeseries/poverty/saipe/schdist/geography.json",
+      "c_variablesLink": "https://api.census.gov/data/timeseries/poverty/saipe/schdist/variables.json",
+      "c_tagsLink": "https://api.census.gov/data/timeseries/poverty/saipe/schdist/tags.json",
+      "c_examplesLink": "https://api.census.gov/data/timeseries/poverty/saipe/schdist/examples.json",
+      "c_groupsLink": "https://api.census.gov/data/timeseries/poverty/saipe/schdist/groups.json",
+      "c_sorts_url": "https://api.census.gov/data/timeseries/poverty/saipe/schdist/sorts.json",
+      "c_isTimeseries": true,
+      "c_isAvailable": true,
+      "@type": "Dataset",
+      "title": "Time Series Small Area Income and Poverty Estimates: School Districts",
+      "rights": "public",
+      "bureauCode": [
+        "006:07"
+      ],
+      "description": "The U.S. Census Bureau's Small Area Income and Poverty Estimates (SAIPE) program provides annual estimates of income and poverty statistics for all school districts, counties, and states. The main objective of this program is to provide estimates of income and poverty for the administration of federal programs and the allocation of federal funds to local jurisdictions. In addition to these federal programs, state and local programs use the income and poverty estimates for distributing funds and managing programs. In order to implement provisions under Title I of the Elementary and Secondary Education Act as amended, we produce total population, number of children ages 5 to 17, and number of related children ages 5 to 17 in families in poverty estimates for school districts.",
+      "distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "accessURL": "https://api.census.gov/data/timeseries/poverty/saipe/schdist",
+          "description": "API endpoint",
+          "format": "API",
+          "mediaType": "application/json",
+          "title": "API endpoint"
+        }
+      ],
+      "contactPoint": {
+        "fn": "Small Area Income and Poverty Estimates",
+        "hasEmail": "mailto:sehsd.saipe@census.gov"
+      },
+      "identifier": "https://api.census.gov/data/id/SAIPESCHOOLDISTRICTS",
+      "keyword": [
+        "census"
+      ],
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modified": "2019-12-02 09:30:03.0",
+      "programCode": [
+        "006:004"
+      ],
+      "references": [
+        "https://www.census.gov/developers/"
+      ],
+      "temporal": [
+        {
+          "@type": "PeriodOfTime",
+          "description": "1995/2025"
+        }
+      ],
+      "spatial": [
+        {
+          "@type": "Location",
+          "description": "School Districts"
+        }
+      ],
+      "publisher": {
+        "@type": "org:Organization",
+        "name": "U.S. Census Bureau",
+        "subOrganizationOf": {
+             "@type": "org:Organization",
+             "name": "U.S. Department Of Commerce",
+             "subOrganizationOf": {
+                 "@type": "org:Organization",
+                 "name": "U.S. Government"
+             }
+         }
+      }
+    }
+  ]
+}

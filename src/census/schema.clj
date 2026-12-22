@@ -47,28 +47,45 @@
      [:census/kind [:= :instant]]
      [:census/at LocalDate]]]])
 
+(def ^:private request-entries
+  "The entries both request kinds carry."
+  [[:variables [:sequential NonEmptyString]]
+   [:level {:optional true} :keyword]
+   [:within {:optional true} [:map-of :keyword NonEmptyString]]
+   [:chunk-by {:optional true} :keyword]
+   [:moe {:optional true} :boolean]
+   [:validate {:optional true} :boolean]
+   [:descriptive {:optional true} :boolean]
+   [:on-absent {:optional true} [:enum :throw :nil]]
+   [:builder-fn {:optional true} ifn?]
+   [:census/sumlevel {:optional true} NonEmptyString]
+   [:census/for {:optional true} NonEmptyString]
+   [:census/in {:optional true} NonEmptyString]
+   [:census/ucgid {:optional true} NonEmptyString]])
+
 (def Request
-  "The `census.data` request map, closed because this library owns the shape.
-  A request addresses a geography through :level and :within, or verbatim
-  through :census/for or :census/ucgid."
+  "The `census.data` request map for a dataset carrying a vintage, closed because
+  this library owns the shape. A request addresses a geography through :level and
+  :within, or verbatim through :census/for or :census/ucgid."
   [:and
-   [:map {:closed true}
-    [:variables [:sequential NonEmptyString]]
-    [:level {:optional true} :keyword]
-    [:within {:optional true} [:map-of :keyword NonEmptyString]]
-    [:chunk-by {:optional true} :keyword]
-    [:moe {:optional true} :boolean]
-    [:validate {:optional true} :boolean]
-    [:descriptive {:optional true} :boolean]
-    [:on-absent {:optional true} [:enum :throw :nil]]
-    [:builder-fn {:optional true} ifn?]
-    [:census/sumlevel {:optional true} NonEmptyString]
-    [:census/for {:optional true} NonEmptyString]
-    [:census/in {:optional true} NonEmptyString]
-    [:census/ucgid {:optional true} NonEmptyString]]
+   (into [:map {:closed true}] request-entries)
    [:fn {:error/message (str "a request addresses a geography through :level, :census/sumlevel,"
                              " :census/for or :census/ucgid")}
     (fn [m] (boolean (or (:level m) (:census/sumlevel m) (:census/for m) (:census/ucgid m))))]])
+
+(def TimeseriesRequest
+  "The `census.data` request map for a dataset carrying no vintage: `Request`'s
+  entries, plus :predicates, and addressing a geography is optional because a
+  timeseries dataset answers a query that names none.
+
+  :predicates maps the API's own predicate name to its value, as {\"time\"
+  \"2022\"}, and an integer value is read as the digits it prints. Which of them
+  a request must carry is the dataset's own declaration and not this schema's:
+  `census.variables/predicates` reads it, and `census.data` validates against it
+  before a request is sent."
+  (into [:map {:closed true}]
+        (conj request-entries
+              [:predicates {:optional true} [:map-of NonEmptyString [:or NonEmptyString :int]]])))
 
 (def Layer
   "A TIGERweb layer, addressed by the triple `census.geometry/resolve-layer`
@@ -147,6 +164,8 @@
    ["limit" {:optional true} :int]
    ["attributes" {:optional true} :string]
    ["predicateOnly" {:optional true} :boolean]
+   ["required" {:optional true} :string]
+   ["datetime" {:optional true} [:map-of :string :boolean]]
    ["universe" {:optional true} :string]
    ["values" {:optional true} [:map ["item" {:optional true} [:map-of :string :string]]]]])
 

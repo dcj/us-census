@@ -1,0 +1,7 @@
+[["cell_value","data_type_code","time_slot_id","seasonally_adj","category_code","time"],
+["-94598","BAL","0","no","BOPG","2024-01"],
+["161603","EXP","0","no","BOPG","2024-01"],
+["256200","IMP","0","no","BOPG","2024-01"],
+["-63925","BAL","0","yes","BOPGS","2024-01"],
+["261614","EXP","0","yes","BOPGS","2024-01"],
+["325539","IMP","0","yes","BOPGS","2024-01"]]
