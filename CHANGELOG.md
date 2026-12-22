@@ -9,6 +9,12 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
+## [Unreleased]
+
+### Changed
+
+- **`clojure -T:build release` asks cljdoc for the documentation** and waits for it, through cljdoc's own build API, rather than leaving it to cljdoc's poll of Clojars. It never fails the build: the artifact is published before it runs. `clojure -T:build docs` triggers one on its own, for any published version.
+
 ## [0.3.0] - 2026-12-22
 
 ### Added

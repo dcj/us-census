@@ -9,6 +9,8 @@
             [codox.md.build :as doc]
             [deps-deploy.deps-deploy :as dd])
   (:import [java.net URI]
+           [java.net.http HttpClient HttpRequest HttpRequest$BodyPublishers HttpResponse$BodyHandlers]
+           [java.time Duration]
            [java.util.zip ZipFile]
            [javax.xml.parsers DocumentBuilderFactory]))
 
@@ -290,7 +292,77 @@
   (println (str "\nTagged v" version " at " (git "rev-parse" "--short" "HEAD")))
   opts)
 
-(defn release
-  "Build and test with `ci`, verify the artifact, then `deploy` it."
+(def ^:private cljdoc-origin "https://cljdoc.org")
+(def ^:private cljdoc-build-uri (str cljdoc-origin "/api/request-build2"))
+
+(defn- absolute
+  "cljdoc answers with a relative Location, which java.net.http will not take."
+  [location]
+  (when location
+    (if (str/starts-with? location "http") location (str cljdoc-origin location))))
+
+(defn- http-client
+  ^HttpClient []
+  (-> (HttpClient/newBuilder)
+      (.followRedirects java.net.http.HttpClient$Redirect/NEVER)
+      (.connectTimeout (Duration/ofSeconds 20))
+      (.build)))
+
+(defn- post-form
+  "POSTs a form body and returns {:status :headers-location}."
+  [uri body]
+  (let [req  (-> (HttpRequest/newBuilder (URI. uri))
+                 (.header "content-type" "application/x-www-form-urlencoded")
+                 (.timeout (Duration/ofSeconds 60))
+                 (.POST (HttpRequest$BodyPublishers/ofString body))
+                 (.build))
+        resp (.send (http-client) req (HttpResponse$BodyHandlers/ofString))]
+    {:status   (.statusCode resp)
+     :location (absolute (-> resp .headers (.firstValue "location") (.orElse nil)))}))
+
+(defn- build-status
+  "Returns cljdoc's own record of one build, read as EDN."
+  [build-uri]
+  (let [req  (-> (HttpRequest/newBuilder (URI. build-uri))
+                 (.header "accept" "application/edn")
+                 (.timeout (Duration/ofSeconds 60))
+                 (.GET)
+                 (.build))
+        resp (.send (http-client) req (HttpResponse$BodyHandlers/ofString))]
+    (when (= 200 (.statusCode resp))
+      (edn/read-string (.body resp)))))
+
+(defn docs
+  "Asks cljdoc to build this version's documentation and waits for it, so a
+   release does not depend on cljdoc's own poll of Clojars reaching it. Reports
+   what cljdoc answered and never fails the build: the artifact is already
+   published by the time this runs, and a documentation build is not the release.
+
+   Pass :wait false to trigger without waiting."
   [opts]
-  (-> opts ci deploy))
+  (let [{:keys [lib version]} (merge {:lib lib :version version} opts)
+        project (str (namespace lib) "/" (name lib))
+        {:keys [status location]} (post-form cljdoc-build-uri
+                                             (str "project=" project "&version=" version))]
+    (if-not location
+      (println (str "\ncljdoc did not start a build for " project " " version
+                    ", answering " status ". Ask for one at https://cljdoc.org/d/"
+                    project "/" version))
+      (do
+        (println (str "\ncljdoc is building " project " " version " at " location))
+        (when-not (false? (:wait opts))
+          (loop [waited 0]
+            (let [{:keys [import_completed_ts error]} (build-status location)]
+              (cond
+                error                 (println (str "cljdoc reported: " error))
+                import_completed_ts   (println (str "cljdoc finished at " import_completed_ts
+                                                    ": https://cljdoc.org/d/" project "/" version))
+                (< 300 waited)        (println (str "cljdoc is still building; watch " location))
+                :else                 (do (Thread/sleep 15000) (recur (+ waited 15))))))))))
+  opts)
+
+(defn release
+  "Build and test with `ci`, verify the artifact, `deploy` it, then ask cljdoc for
+   its documentation."
+  [opts]
+  (-> opts ci deploy docs))

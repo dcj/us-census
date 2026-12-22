@@ -12,7 +12,7 @@ clojure -T:build tag
 CLOJARS_PASSWORD="$CLOJARS_TOKEN_COM_DCJ" clojure -T:build release
 ```
 
-`tag` tags HEAD as `v<version>`. `release` runs `ci` (tests, jar, artifact checks) and then `deploy`. `CLOJARS_TOKEN_COM_DCJ` is the Clojars deploy token scoped to `com.dcj/*`; `deps-deploy` reads only `CLOJARS_PASSWORD`, so the token is passed inline.
+`tag` tags HEAD as `v<version>`. `release` runs `ci` (tests, jar, artifact checks), then `deploy`, then `docs`. `CLOJARS_TOKEN_COM_DCJ` is the Clojars deploy token scoped to `com.dcj/*`; `deps-deploy` reads only `CLOJARS_PASSWORD`, so the token is passed inline.
 
 Afterwards, bump `version` to the next `-SNAPSHOT`, commit, and push the branch and the tag. Then publish the GitHub release from that version's CHANGELOG section:
 
@@ -20,6 +20,20 @@ Afterwards, bump `version` to the next `-SNAPSHOT`, commit, and push the branch 
 awk '/^## \[X.Y.Z\]/{f=1; next} /^## \[/{f=0} f' CHANGELOG.md > /tmp/notes.md
 gh release create vX.Y.Z --title vX.Y.Z --notes-file /tmp/notes.md --latest
 ```
+
+## Documentation on cljdoc
+
+`release` ends by calling `docs`, which asks cljdoc to build this version and waits for it:
+
+```bash
+clojure -T:build docs                    # the version in build.clj
+clojure -T:build docs :version '"0.3.0"' # any published version, to rebuild
+clojure -T:build docs :wait false        # trigger and return
+```
+
+cljdoc finds new releases on its own, polling Clojars every 60 seconds and queueing a build every 10 minutes, so this changes when the docs appear rather than whether they do: a triggered build lands in a couple of minutes instead of up to ten, and prints the build's own URL and the timestamp cljdoc recorded.
+
+`docs` never fails the build. By the time it runs the artifact is published and the release has happened, so a documentation problem is reported and nothing more. A version cljdoc does not yet see on Clojars, a `-SNAPSHOT` among them, answers 404 and says so.
 
 ## What `ci` refuses
 
