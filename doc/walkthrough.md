@@ -180,6 +180,87 @@ A statewide tract query is one request returning every row at once. `:chunk-by` 
 
 1,772 tracts and 7,629,426 people, in 60 requests: one enumerating California's counties and one per county. The client's `:concurrency` decides how many of those are in flight, four by default, and the rows arrive in the order the counties were enumerated whatever order the requests complete in.
 
+## The polygons those tracts sit in
+
+The Data API serves no geometry, and the GEOIDs it serves are the join to the service that does. `census.geometry` resolves a TIGERweb layer by name and fetches it:
+
+```clojure
+(require '[census.geometry :as g])
+
+(def tiger  (g/client))
+(def tracts #:census{:service "Tracts_Blocks" :group "Census 2020" :layer "Census Tracts"})
+
+(g/resolve-layer tiger tracts)   ;; => 10
+```
+
+Never by that number. `Census Tracts` is the name of four layers in `Tracts_Blocks` alone, one per boundary vintage plus one belonging to no group, and other services repeat a name ten times as scale bands for a renderer:
+
+```clojure
+(->> (g/layers tiger "Tracts_Blocks")
+     (take 4)
+     (map #(select-keys % [:census/id :census/layer :census/group])))
+;; => (#:census{:id 0 :layer "Census Tracts"       :group nil}
+;;     #:census{:id 1 :layer "Census Block Groups" :group nil}
+;;     #:census{:id 2 :layer "2020 Census Blocks"  :group nil}
+;;     #:census{:id 4 :layer "Census Tracts"       :group "ACS 2026"})
+```
+
+Each entry also carries `:census/min-scale` and `:census/max-scale`, which is what tells two layers of one name apart.
+
+Size the query before asking for it, and the count agrees with what the Data API served:
+
+```clojure
+(g/count-features tiger tracts {:within {:state "06" :county "087"}})
+;; => 70
+```
+
+Then take the features, generalized by the server:
+
+```clojure
+(def fc (g/features tiger tracts {:within {:state "06" :county "087"}
+                                  :max-allowable-offset 0.001}))
+
+(count (get fc "features"))                                 ;; => 70
+(get (first (get fc "features")) "properties")
+;; => {"GEOID" "06087120901" "NAME" "Census Tract 1209.01"}
+```
+
+`geojson` is the same query returned as a String, for a reader that parses GeoJSON text, so only one party pays a parse.
+
+## Joining the data to the polygons
+
+The GEOID is the whole join, and `attach` is a map lookup:
+
+```clojure
+(def by-geoid
+  (into {} (map (juxt #(get % "GEOID") #(get % "P1_001N")))
+        (d/rows api pl {:level :tract :within {:state "06" :county "087"}
+                        :variables ["NAME" "P1_001N"]})))
+
+(def attached (g/attach fc "P1_001N" by-geoid))
+
+(get (first (get attached "features")) "properties")
+;; => {"GEOID" "06087120901" "NAME" "Census Tract 1209.01" "P1_001N" "3450"}
+```
+
+Every one of the 70 features carries its population, because the two GEOID sets are equal. And the geometry is untouched, not rebuilt:
+
+```clojure
+(identical? (get (first (get fc "features")) "geometry")
+            (get (first (get attached "features")) "geometry"))
+;; => true
+```
+
+That identity is the rule this library holds to: no namespace in it dereferences a feature's geometry, measures a coordinate, or constructs one. Parsing to JTS, spatial predicates, areal interpolation and reprojection belong to a separate artifact, so a consumer who wants census tables inherits none of that closure.
+
+One thing it will refuse, because the alternative is a quiet wrong answer:
+
+```clojure
+(g/count-features tiger tracts {:within {:state "06"} :census/where "STATE='06'"})
+;; A query names its features through :within or through :census/where, and
+;; this one carries both ... Drop whichever is not the one you meant.
+```
+
 ## Asking whether the boundaries fit the data
 
 The interval this walkthrough opened with is the one that decides whether a join is sound. A tract's boundaries carry a reference date, the estimates describe a period, and whether the first falls inside the second is one of Allen's thirteen relations rather than a yes or no.

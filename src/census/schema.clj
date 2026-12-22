@@ -70,6 +70,30 @@
                              " :census/for or :census/ucgid")}
     (fn [m] (boolean (or (:level m) (:census/sumlevel m) (:census/for m) (:census/ucgid m))))]])
 
+(def Layer
+  "A TIGERweb layer, addressed by the triple `census.geometry/resolve-layer`
+  resolves: the service, the name of the parent group layer, and the layer's own
+  name. :census/group is absent or nil for a layer whose parentLayerId is -1."
+  [:map {:closed true}
+   [:census/service NonEmptyString]
+   [:census/group {:optional true} [:maybe NonEmptyString]]
+   [:census/layer NonEmptyString]])
+
+(def GeometryQuery
+  "The `census.geometry` query map, closed because this library owns the shape.
+  A query addresses features through :within, whose keys are the layer's own
+  field names, or verbatim through :census/where, and matches every feature of
+  the layer when it names neither."
+  [:map {:closed true}
+   [:within {:optional true} [:map-of :keyword NonEmptyString]]
+   [:out-fields {:optional true} [:sequential NonEmptyString]]
+   [:max-allowable-offset {:optional true} number?]
+   [:return-geometry {:optional true} :boolean]
+   [:page-size {:optional true} pos-int?]
+   [:page-offset {:optional true} [:int {:min 0}]]
+   [:one-page {:optional true} :boolean]
+   [:census/where {:optional true} NonEmptyString]])
+
 ;; ---------------------------------------------------------------------------
 ;; The Bureau's documents, open
 

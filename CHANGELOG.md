@@ -11,6 +11,11 @@ Where an entry states a figure about the Census API or its metadata it carries t
 
 ## [Unreleased]
 
+### Added
+
+- **`census.geometry`**, which knows where Census polygons live and not what a polygon is. A layer is addressed by the triple (service, group, layer name) and resolved from the server's own manifest, never by a pinned id: `Census Tracts` names four layers in `Tracts_Blocks` alone, and layers sharing a triple are scale bands carrying the same geometry for a query. `geojson` returns the FeatureCollection as text, `features` as Clojure data, `count-features` sizes a query before you ask for it, and `attach` joins your rows to the features on the GEOID both carry. No geometry dependency enters the closure, and the geometry a feature arrives with is the identical object it leaves with.
+- A failed TIGERweb query answers **HTTP 200** with an `error` object in the body, and a successful one answers `application/geo+json`, so `census.geometry` classifies for itself over `census.client`'s transport and screens the body on the text path and the parsed path both. An error cannot reach a caller as a FeatureCollection.
+
 ### Changed
 
 - **`clojure -T:build release` asks cljdoc for the documentation** and waits for it, through cljdoc's own build API, rather than leaving it to cljdoc's poll of Clojars. It never fails the build: the artifact is published before it runs. `clojure -T:build docs` triggers one on its own, for any published version.

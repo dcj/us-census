@@ -6,20 +6,23 @@
             [clojure.string :as str]))
 
 (defn- fixture-resource
-  [name]
-  (or (io/resource (str "census/api/" name))
-      (throw (ex-info (str "No fixture named " name " under census/api/ on the test classpath")
-                      {:fixture name}))))
+  ([name] (fixture-resource "api" name))
+  ([dir name]
+   (or (io/resource (str "census/" dir "/" name))
+       (throw (ex-info (str "No fixture named " name " under census/" dir "/ on the test classpath")
+                       {:fixture name :dir dir})))))
 
 (defn fixture-string
-  "Returns the text of one recorded API document under census/api/."
-  [name]
-  (slurp (fixture-resource name)))
+  "Returns the text of one recorded document, under census/api/ by default and
+   under census/<dir>/ where the two-argument arity names one: census/tiger/ is
+   where the TIGERweb manifests and FeatureCollections are recorded."
+  ([name] (fixture-string "api" name))
+  ([dir name] (slurp (fixture-resource dir name))))
 
 (defn fixture-json
-  "Returns one recorded API document parsed with string keys."
-  [name]
-  (json/read-str (fixture-string name)))
+  "Returns one recorded document parsed with string keys."
+  ([name] (fixture-json "api" name))
+  ([dir name] (json/read-str (fixture-string dir name))))
 
 (defn fixture-stream
   "Returns an InputStream over one recorded API document. The caller closes it."

@@ -190,6 +190,41 @@ The Data API serves no geometry, but `geoinfo` serves land and water area and an
 
 Areas are square meters. Joining those to a population estimate on `GEOID` gives density without a polygon.
 
+### Polygons, without a geometry library
+
+`census.geometry` resolves a TIGERweb layer by name and returns GeoJSON, as text for a reader that parses text or as Clojure data:
+
+```clojure
+(require '[census.geometry :as g])
+
+(def tiger  (g/client))
+(def tracts #:census{:service "Tracts_Blocks" :group "Census 2020" :layer "Census Tracts"})
+
+(g/count-features tiger tracts {:within {:state "06" :county "087"}})
+;; => 70
+
+(g/geojson tiger tracts {:within {:state "06" :county "087"} :max-allowable-offset 0.001})
+;; => "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"g..."
+```
+
+A layer is named, never numbered: `Census Tracts` is four layers in that one service, and layers sharing a name are scale bands carrying the same geometry for a query. `:max-allowable-offset` is the generalization the server applies, which is what keeps a county's tracts to tens of kilobytes.
+
+`attach` joins your rows to those features on the GEOID both carry, and reads no coordinate:
+
+```clojure
+(def by-geoid (into {} (map (juxt #(get % "GEOID") #(get % "P1_001N")))
+                    (d/rows api pl {:level :tract :within {:state "06" :county "087"}
+                                    :variables ["NAME" "P1_001N"]})))
+
+(-> (g/features tiger tracts {:within {:state "06" :county "087"}
+                              :max-allowable-offset 0.001})
+    (g/attach "P1_001N" by-geoid)
+    (get "features") first (get "properties"))
+;; => {"GEOID" "06087120901" "NAME" "Census Tract 1209.01" "P1_001N" "3450"}
+```
+
+No namespace here dereferences a feature's geometry, measures a coordinate or constructs one: the geometry a feature arrives with is the identical object it leaves with. Parsing to JTS and anything spatial belong to a separate artifact.
+
 ### Asking whether a boundary vintage fits the data
 
 A period is a pair of `java.time.LocalDate`s, so the question of whether a level's reference date falls inside the period the data describes is an Allen relation that a library you already hold can answer. `census.interval` hands both sides over, reading that library from your own classpath and depending on neither:
@@ -220,6 +255,7 @@ A period is a pair of `java.time.LocalDate`s, so the question of whether a level
 | `census.coerce` | sentinel-aware coercion and estimate/margin pairing, as transducers |
 | `census.cache` | the three-state metadata cache |
 | `census.interval` | a period as a `com.dcj/util-time` or tick interval, read from your own classpath |
+| `census.geometry` | TIGERweb service and layer resolution, GeoJSON as text or data, and the GEOID join |
 
 [doc/walkthrough.md](doc/walkthrough.md) drills from a vintage down to every tract in the nine Bay Area counties, through the sentinels, `geoinfo`, the chunked reducible and `datafy`/`nav`, with every value as the API returned it.
 
