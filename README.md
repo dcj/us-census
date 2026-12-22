@@ -19,7 +19,7 @@ Requires Java 21 or later, and a [Census API key](https://api.census.gov/data/ke
 `deps.edn`:
 
 ```clojure
-{:deps {com.dcj/us-census {:mvn/version "0.3.0"}}}
+{:deps {com.dcj/us-census {:mvn/version "0.4.0"}}}
 ```
 
 ## Usage

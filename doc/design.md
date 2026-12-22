@@ -31,10 +31,10 @@ A Clojure library for obtaining US Census Bureau data: the Data API in full, the
 | `census.cache` | the three-state metadata cache | 0.1.0 |
 | `census.coerce` | sentinel-aware coercion and estimate/MOE pairing, as transducers | 0.1.0 |
 | `census.geometry` | TIGERweb service and layer resolution, GeoJSON, and a GEOID attach that reads no coordinate | 0.4.0 |
-| `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` | 0.4.0 |
-| `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath | 0.4.0 |
+| `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` | 0.5.0 |
+| `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath | 0.5.0 |
 | `census.interval` | the `com.dcj/util-time` and tick adapters, resolved the same way | 0.3.0 |
-| `census.relationship` | relationship-file URLs and the pipe-delimited reader | 0.5.0 |
+| `census.relationship` | relationship-file URLs and the pipe-delimited reader | 0.6.0 |
 
 All `.clj`. ClojureScript shares none of the four load-bearing pieces (`java.net.http`, a JVM JSON parser, the `java.net.URI` constructor, `GZIPInputStream`), and the central function would return a value on the JVM and a promise in a browser, which is two libraries in one file.
 
@@ -207,7 +207,7 @@ Interval bounds are closed at both ends and said so in the schema, rather than l
 
 **The geography reference date is read, not assumed.** `2020/dec/pl` reports `2020-01-01` for county, tract and block group, and `2023/acs/acs5` reports `2023-01-01` for the same levels, so the registry carries the date the dataset itself claims rather than one inferred from the vintage. It is a `LocalDate` like the period's endpoints, so the comparison a caller actually makes, whether a boundary's reference date falls inside the period the data describes, is `(.isBefore ...)` on values they already hold rather than a parse they have to write. The answer is theirs to make: the library reports both and refuses nothing on their account.
 
-**A timeseries dataset has no vintage.** It carries no `c_vintage`, and its `time` is a required predicate declared in its own `variables.json` with a `datetime` sub-map saying which components it accepts. A timeseries request is a different request kind for that reason, validated from that declaration rather than from a hardcoded `time` key, and it is 0.5.0 work.
+**A timeseries dataset has no vintage.** It carries no `c_vintage`, and its `time` is a required predicate declared in its own `variables.json` with a `datetime` sub-map saying which components it accepts. A timeseries request is a different request kind for that reason, validated from that declaration rather than from a hardcoded `time` key, and it is 0.6.0 work.
 
 ## 6. The key
 
@@ -383,13 +383,15 @@ Ordered, as beads issues under one epic. Items 1 through 7 are 0.1.0; each later
 
 11. 0.3.0: `census.interval`, a period as a `com.dcj/util-time` or tick interval, each read from the consumer's own classpath.
 
-12. 0.4.0: `census.geometry` (service and group-plus-layer resolution from the MapServer manifest, `geojson`, `features`, `attach`, pagination), `census.geocoder`, `census.dataset`. No geometry dependency enters the closure.
+12. 0.4.0: `census.geometry`, resolving a TIGERweb layer by name from the server's own manifest and returning GeoJSON as text or as data, with the GEOID join. No geometry dependency enters the closure.
 
-13. 0.5.0: `census.relationship`, a timeseries request kind validating required predicates from `variables.json`'s `required` flag rather than hardcoding `time`, and a group-addressing request kind whose width is read from `groups/<GROUP>.json` before the request.
+13. 0.5.0: `census.geocoder`, address and point to GEOIDs, and `census.dataset`, the tablecloth adapter resolved from the consumer's own classpath. Neither enters the closure.
 
-14. `com.dcj/us-census-geo`, its own repository, when the geospatial library exists and is published. Parses what `census.geometry` returns, conforms it to `Featurelike`, joins rows to features. Depends on both and is depended on by neither.
+14. 0.6.0: `census.relationship`, a timeseries request kind validating required predicates from `variables.json`'s `required` flag rather than hardcoding `time`, and a group-addressing request kind whose width is read from `groups/<GROUP>.json` before the request.
 
-15. geo-grid conversion, last and separate. A dependency swap, not a refactor: there is nothing to port from its 70-line census namespace, and the swap removes clj-http and the five `com.dcj.util` SNAPSHOT pins from that path.
+15. `com.dcj/us-census-geo`, its own repository, when the geospatial library exists and is published. Parses what `census.geometry` returns, conforms it to `Featurelike`, joins rows to features. Depends on both and is depended on by neither.
+
+16. geo-grid conversion, last and separate. A dependency swap, not a refactor: there is nothing to port from its 70-line census namespace, and the swap removes clj-http and the five `com.dcj.util` SNAPSHOT pins from that path.
 
 # Re-measured on implementation, 2026-12-21
 
