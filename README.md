@@ -6,6 +6,7 @@ SPDX-License-Identifier: MIT
 # us-census
 
 [![Clojars Project](https://img.shields.io/clojars/v/com.dcj/us-census.svg)](https://clojars.org/com.dcj/us-census)
+[![cljdoc](https://cljdoc.org/badge/com.dcj/us-census)](https://cljdoc.org/d/com.dcj/us-census/CURRENT)
 [![md-docs](https://img.shields.io/badge/md--docs-included-green)](https://github.com/dcj/codox-md)
 [![build-provenance](https://img.shields.io/badge/build--provenance-included-blue)](https://github.com/dcj/build-provenance)
 
