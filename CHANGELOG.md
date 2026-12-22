@@ -9,6 +9,12 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
+## [Unreleased]
+
+### Added
+
+- **[doc/metadata-shapes.md](doc/metadata-shapes.md)**, the shapes of the Bureau's own metadata documents as observations with the date each was measured, since no OpenAPI or JSON Schema exists for any of them and that is why `census.schema` types each as an open map.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

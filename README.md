@@ -187,7 +187,7 @@ Each row carries `datafy` and `nav` as metadata, so a component column navigates
 | `census.coerce` | sentinel-aware coercion and estimate/margin pairing, as transducers |
 | `census.cache` | the three-state metadata cache |
 
-[doc/design.md](doc/design.md) is the specification, and [doc/sentinels.md](doc/sentinels.md) records the in-band non-values with the date they were observed.
+[doc/design.md](doc/design.md) is the specification. [doc/sentinels.md](doc/sentinels.md) records the in-band non-values and [doc/metadata-shapes.md](doc/metadata-shapes.md) the shapes of the Bureau's own metadata documents, both with the date each was observed.
 
 Metadata and geography validation need no key, so the whole discovery surface above works before a credential exists, and a data query with no key is refused locally.
 
