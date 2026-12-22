@@ -811,6 +811,23 @@
       (is (str/includes? (:census/uri r) "key=REDACTED")))
     (is true "CENSUS_LIVE_TESTS is unset or no key is held")))
 
+(deftest ^:live geoinfo-answers-area-and-a-representative-point
+  (if-let [c (helper/live-client)]
+    ;; geoinfo is a dataset of its own at <vintage>/geoinfo, so the attributes
+    ;; design.md section 8 rests the no-shapefile argument on need no geometry
+    ;; code: they are columns of an ordinary data call.
+    (let [gi   #:census{:dataset "geoinfo" :vintage 2023}
+          cols ["NAME" "AREALAND" "AREAWATR" "INTPTLAT" "INTPTLON"]
+          row  (first (filter #(= "087" (get % "county"))
+                              (data/rows c gi {:level   :county
+                                               :within  {:state "06"}
+                                               :variables cols})))]
+      (is (some? row) "Santa Cruz County is among the counties geoinfo serves")
+      (doseq [col cols]
+        (is (some? (get row col)) (str "geoinfo serves " col)))
+      (is (= "06087" (get row "GEOID"))))
+    (is true "CENSUS_LIVE_TESTS is unset or no key is held")))
+
 (deftest ^:live a-county-query-with-moe-returns-the-estimate-beside-its-margin
   (if-let [c (helper/live-client)]
     (let [rows (data/rows c acs5 {:census/sumlevel "050"

@@ -231,7 +231,9 @@ Metadata only. Data responses are never cached, because a caller who wants that 
 
 ## 8. Geometry, and the two artifacts
 
-The Census Data API serves no geometry at all. `geoinfo` serves `AREALAND`, `AREAWATR`, `INTPTLAT` and `INTPTLON` as scalar attributes of a geography (verified 2026-12-21 for `06087`), so area and a representative point need no shapefile and no JTS.
+The Census Data API serves no geometry at all. `geoinfo` serves `AREALAND`, `AREAWATR`, `INTPTLAT` and `INTPTLON` as scalar attributes of a geography, so area and a representative point need no shapefile and no JTS.
+
+`geoinfo` is a dataset of its own at `<vintage>/geoinfo` rather than a path under a product, and the catalog carries it for 2020 through 2025 (read 2026-12-21). So it needs nothing from this section: `#:census{:dataset "geoinfo" :vintage 2023}` is a dataset value like any other, and `census.data/rows` answers it today. Verified 2026-12-21 for `06087`, which came back `AREALAND` 1152818089, `AREAWATR` 419720203, `INTPTLAT` 37.0123466 and `INTPTLON` -122.0077889. It is a data call and needs a key; `census.catalog/period` answers `nil` for it, because the rule covers the ACS and decennial products and guesses at nothing else.
 
 The split is by competence. **This library knows where Census polygons live; it does not know what a polygon is.**
 
@@ -383,6 +385,6 @@ Items 1 through 8 were implemented on 2026-12-21 and every claim this document m
 
 **`-333333333` is a margin sentinel and is not named above.** `B19013_001E,B19013_001M` over San Francisco tracts carries `-666666666` in the estimate column, and `-222222222` and `-333333333` in the margin column, the last paired with the top-coded estimate `250001`. Section 3 names the first two and places both in the estimate column; `-222222222` and `-333333333` are margin values. `doc/sentinels.md` carries the whole published table with its date.
 
-**`geoinfo` was not reached at the path section 8 implies.** `2023/acs/acs5/geoinfo` with `get=NAME,AREALAND,AREAWATR,INTPTLAT,INTPTLON&for=county:087&in=state:06` answered 404 with the Tomcat page. The catalog carries `geoinfo` as a single-segment `c_dataset`, so the path is elsewhere. Nothing in 0.1.0 depends on it; the path has to be established before item 10 is worked.
+**`geoinfo` is at `<vintage>/geoinfo`.** Probing it as a path under a product, `2023/acs/acs5/geoinfo`, answered 404 with the Tomcat page. The catalog settles it: every `geoinfo` entry carries `c_dataset` of `["geoinfo"]` with an `accessURL` of `https://api.census.gov/data/<vintage>/geoinfo`, for 2020 through 2025. Section 8 carries the path and the verified attributes.
 
 **The catalog's `modified` field is what keys a cached document, and the document that carries it cannot itself be keyed on it.** A dataset's `<path>.json` and `data.json` are held for the life of the client and never written to disk, because a persistent copy of the validator would be the stale thing deciding whether the rest is stale. `geography.json`, `variables.json`, `groups.json` and the per-variable and per-group documents are keyed `[path modified]`, which costs one catalog-entry request per dataset per client.

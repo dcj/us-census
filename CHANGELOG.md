@@ -13,6 +13,7 @@ Where an entry states a figure about the Census API or its metadata it carries t
 
 ### Added
 
+- **`geoinfo` needs no geometry code.** It is a dataset of its own at `<vintage>/geoinfo`, carried in the catalog for 2020 through 2025 (read 2026-12-21), so `#:census{:dataset "geoinfo" :vintage 2023}` answers `AREALAND`, `AREAWATR`, `INTPTLAT` and `INTPTLON` through `census.data/rows` today. A live test asserts it.
 - **[doc/metadata-shapes.md](doc/metadata-shapes.md)**, the shapes of the Bureau's own metadata documents as observations with the date each was measured, since no OpenAPI or JSON Schema exists for any of them and that is why `census.schema` types each as an open map.
 
 ## [0.2.0] - 2026-12-21
