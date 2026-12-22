@@ -218,10 +218,14 @@ Both endpoints are members, which is what a census period is and what a pair of 
 `:during` is the answer you want: these boundaries were current within the span the estimates describe. The failure the design warns about reads differently:
 
 ```clojure
-(ti/relation (ci/as-util-day (java.time.LocalDate/parse "2010-01-01"))
+(require '[tick.core :as t])
+
+(ti/relation (ci/as-util-day (t/date "2010-01-01"))
              (ci/as-util-interval (:census/period r)))
 ;; => :precedes
 ```
+
+`tick.core/date` is the shorter way to write a date, and it needs no conversion: on the JVM it returns a `java.time.LocalDate`, equal to the one `LocalDate/parse` gives, so it feeds either adapter. `com.dcj/util-time` depends on tick, so a caller holding that one already has it.
 
 A 2010 boundary set `:precedes` a 2019-2023 estimate entirely. Nothing in the API or in a bare response says so, which is why the period rides in the response map.
 

@@ -71,6 +71,18 @@
     (is (false? (contains? (interval/as-tick-interval acs5-period)
                            (interval/as-tick-bounds (LocalDate/parse "2010-01-01")))))))
 
+(deftest a-tick-date-needs-no-conversion
+  (let [parsed (LocalDate/parse "2023-01-01")
+        ticked (@(requiring-resolve 'tick.core/date) "2023-01-01")]
+    (testing "tick.core/date gives the java.time.LocalDate the adapters take"
+      (is (instance? LocalDate ticked))
+      (is (= parsed ticked)))
+    (testing "so it reaches both of them unchanged"
+      (is (= (interval/as-util-day parsed) (interval/as-util-day ticked)))
+      (is (= (interval/as-tick-bounds parsed) (interval/as-tick-bounds ticked))))
+    (testing "and so does tick.core/today"
+      (is (instance? LocalDate (@(requiring-resolve 'tick.core/today)))))))
+
 ;; ---------------------------------------------------------------------------
 ;; What a caller holding neither library sees
 

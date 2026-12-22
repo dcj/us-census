@@ -35,6 +35,8 @@
                                :coordinate (coordinates library)}))))
 
 (defn- a-date!
+  "Returns date when it is a java.time.LocalDate. `tick.core/date` and
+  `tick.core/today` each give one, so a tick caller converts nothing."
   ^LocalDate [date]
   (if (instance? LocalDate date)
     date
@@ -65,7 +67,8 @@
 (defn as-util-day
   "Returns one date as a util.time.interval.Interval over that single day, closed
   at both ends, which is what makes a level's reference date comparable with a
-  period under `util.time.interval/relation`."
+  period under `util.time.interval/relation`. `tick.core/date` gives a date this
+  takes."
   [date]
   (let [d (a-date! date)]
     ((entry! :util-time 'util.time.interval/closed-date) d d)))
