@@ -1,0 +1,86 @@
+{
+  "@context": "https://project-open-data.cio.gov/v1.1/schema/catalog.jsonld",
+  "@id": "https://api.census.gov/data/2020/dec/pl.json",
+  "@type": "Catalog",
+  "homepage": "https://www.census.gov/developer/",
+  "conformsTo": {
+    "@id": "https://project-open-data.cio.gov/v1.1/schema",
+    "@type": "Standard"
+  },
+  "describedBy": "https://project-open-data.cio.gov/v1.1/schema/catalog.json",
+  "dataset": [
+    {
+      "c_vintage": 2020,
+      "c_dataset": [
+        "dec",
+        "pl"
+      ],
+      "c_geographyLink": "https://api.census.gov/data/2020/dec/pl/geography.json",
+      "c_variablesLink": "https://api.census.gov/data/2020/dec/pl/variables.json",
+      "c_tagsLink": "https://api.census.gov/data/2020/dec/pl/tags.json",
+      "c_examplesLink": "https://api.census.gov/data/2020/dec/pl/examples.json",
+      "c_groupsLink": "https://api.census.gov/data/2020/dec/pl/groups.json",
+      "c_sorts_url": "https://api.census.gov/data/2020/dec/pl/sorts.json",
+      "c_isAggregate": true,
+      "c_isCube": true,
+      "c_isAvailable": true,
+      "@type": "Dataset",
+      "title": "Decennial Census: Redistricting Data (PL 94-171)",
+      "rights": "public",
+      "bureauCode": [
+        "006:07"
+      ],
+      "description": "Public Law 94-171, enacted in 1975, directs the Census Bureau to make special preparations to provide redistricting data needed by the 50 states. It specifies that within a year following Census Day, the Census Bureau must send the governor and legislative leadership in each state the data they need to redraw districts for the United States Congress and state legislature. To meet this legal requirement, the Census Bureau set up a program that affords state officials an opportunity before each decennial census to define the small areas for which they wish to receive census population totals for redistricting purposes. Officials may receive data for voting districts (e.g., election precincts, wards) and state house and senate districts, in addition to standard census geographic areas such as counties, cities, census tracts, and tabulation blocks. State participation in defining areas is voluntary and nonpartisan.",
+      "distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "accessURL": "https://api.census.gov/data/2020/dec/pl",
+          "description": "API endpoint",
+          "format": "API",
+          "mediaType": "application/json",
+          "title": "API endpoint"
+        }
+      ],
+      "contactPoint": {
+        "fn": "Census Bureau Call Center",
+        "hasEmail": "mailto:pio@census.gov"
+      },
+      "identifier": "https://api.census.gov/data/id/DECENNIALPL2020",
+      "keyword": [
+        "census"
+      ],
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modified": "2020-05-28 00:00:00.0",
+      "programCode": [
+        "006:004"
+      ],
+      "references": [
+        "https://www.census.gov/developers/"
+      ],
+      "temporal": [
+        {
+          "@type": "PeriodOfTime",
+          "description": "2020/2020"
+        }
+      ],
+      "spatial": [
+        {
+          "@type": "Location",
+          "description": "United States"
+        }
+      ],
+      "publisher": {
+        "@type": "org:Organization",
+        "name": "U.S. Census Bureau",
+        "subOrganizationOf": {
+             "@type": "org:Organization",
+             "name": "U.S. Department Of Commerce",
+             "subOrganizationOf": {
+                 "@type": "org:Organization",
+                 "name": "U.S. Government"
+             }
+         }
+      }
+    }
+  ]
+}

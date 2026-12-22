@@ -1,0 +1,883 @@
+{
+  "get": [
+    "NAME",
+    "B01001_001E"
+  ],
+  "tabulate": [
+  ],
+  "fips": [
+    {
+      "name": "us",
+      "exampleValue": "1",
+      "geoLevelDisplay": "010",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "region",
+      "exampleValue": "3",
+      "geoLevelDisplay": "020",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "division",
+      "exampleValue": "5",
+      "geoLevelDisplay": "030",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "state",
+      "exampleValue": "06",
+      "geoLevelDisplay": "040",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "county",
+      "exampleValue": "037",
+      "geoLevelDisplay": "050",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "county subdivision",
+      "exampleValue": "91835",
+      "geoLevelDisplay": "060",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48"
+        },
+        {
+          "name": "county",
+          "exampleValue": "201",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "subminor civil division",
+      "exampleValue": "76644",
+      "geoLevelDisplay": "067",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "county",
+          "exampleValue": "127"
+        },
+        {
+          "name": "county subdivision",
+          "exampleValue": "57247"
+        }
+      ]
+    },
+    {
+      "name": "place/remainder (or part)",
+      "exampleValue": "14000",
+      "geoLevelDisplay": "070",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "17"
+        },
+        {
+          "name": "county",
+          "exampleValue": "031"
+        },
+        {
+          "name": "county subdivision",
+          "exampleValue": "14000"
+        }
+      ]
+    },
+    {
+      "name": "tract",
+      "exampleValue": "018700",
+      "geoLevelDisplay": "140",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "county",
+          "exampleValue": "073",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "block group",
+      "exampleValue": "1",
+      "geoLevelDisplay": "150",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "county",
+          "exampleValue": "073",
+          "wildcard": true
+        },
+        {
+          "name": "tract",
+          "exampleValue": "018700",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "037",
+      "geoLevelDisplay": "155",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "place",
+          "exampleValue": "44000"
+        }
+      ]
+    },
+    {
+      "name": "place",
+      "exampleValue": "51000",
+      "geoLevelDisplay": "160",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "36",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "consolidated city",
+      "exampleValue": "36000",
+      "geoLevelDisplay": "170",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "18",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "place (or part)",
+      "exampleValue": "36003",
+      "geoLevelDisplay": "172",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "18"
+        },
+        {
+          "name": "consolidated city",
+          "exampleValue": "36000"
+        }
+      ]
+    },
+    {
+      "name": "alaska native regional corporation",
+      "exampleValue": "17140",
+      "geoLevelDisplay": "230",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "02",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land",
+      "exampleValue": "5620",
+      "geoLevelDisplay": "250",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "tribal subdivision/remainder",
+      "exampleValue": "640",
+      "geoLevelDisplay": "251",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area/hawaiian home land",
+          "exampleValue": "5550",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area (reservation or statistical entity only)",
+      "exampleValue": "5620R",
+      "geoLevelDisplay": "252",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "american indian area (off-reservation trust land only)/hawaiian home land",
+      "exampleValue": "2430T",
+      "geoLevelDisplay": "254",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "tribal census tract",
+      "exampleValue": "T00500",
+      "geoLevelDisplay": "256",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area/hawaiian home land",
+          "exampleValue": "3000"
+        }
+      ]
+    },
+    {
+      "name": "tribal block group",
+      "exampleValue": "B",
+      "geoLevelDisplay": "258",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area/hawaiian home land",
+          "exampleValue": "2555"
+        },
+        {
+          "name": "tribal census tract",
+          "exampleValue": "T00500"
+        }
+      ]
+    },
+    {
+      "name": "state (or part)",
+      "exampleValue": "40",
+      "geoLevelDisplay": "260",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area/hawaiian home land",
+          "exampleValue": "5620"
+        }
+      ]
+    },
+    {
+      "name": "place/remainder (or part)",
+      "exampleValue": "75000",
+      "geoLevelDisplay": "269",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area/hawaiian home land",
+          "exampleValue": "5620"
+        },
+        {
+          "name": "state (or part)",
+          "exampleValue": "40"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "143",
+      "geoLevelDisplay": "270",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area/hawaiian home land",
+          "exampleValue": "5620"
+        },
+        {
+          "name": "state (or part)",
+          "exampleValue": "40"
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land (or part)",
+      "exampleValue": "5620",
+      "geoLevelDisplay": "280",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area (reservation or statistical entity only) (or part)",
+      "exampleValue": "5620R",
+      "geoLevelDisplay": "283",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        }
+      ]
+    },
+    {
+      "name": "american indian area (off-reservation trust land only)/hawaiian home land (or part)",
+      "exampleValue": "2430T",
+      "geoLevelDisplay": "286",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "35"
+        }
+      ]
+    },
+    {
+      "name": "state (or part)",
+      "exampleValue": "40",
+      "geoLevelDisplay": "290",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area/hawaiian home land",
+          "exampleValue": "5550"
+        },
+        {
+          "name": "tribal subdivision/remainder",
+          "exampleValue": "640"
+        }
+      ]
+    },
+    {
+      "name": "tribal census tract (or part)",
+      "exampleValue": "T00500",
+      "geoLevelDisplay": "291",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area (reservation or statistical entity only)",
+          "exampleValue": "3000R"
+        }
+      ]
+    },
+    {
+      "name": "tribal census tract (or part)",
+      "exampleValue": "T00900",
+      "geoLevelDisplay": "292",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area (off-reservation trust land only)/hawaiian home land",
+          "exampleValue": "2430T"
+        }
+      ]
+    },
+    {
+      "name": "tribal block group (or part)",
+      "exampleValue": "B",
+      "geoLevelDisplay": "293",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area/alaska native area (reservation or statistical entity only)",
+          "exampleValue": "2555R"
+        },
+        {
+          "name": "tribal census tract (or part)",
+          "exampleValue": "T00500"
+        }
+      ]
+    },
+    {
+      "name": "tribal block group (or part)",
+      "exampleValue": "A",
+      "geoLevelDisplay": "294",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "american indian area (off-reservation trust land only)/hawaiian home land",
+          "exampleValue": "4560T"
+        },
+        {
+          "name": "tribal census tract (or part)",
+          "exampleValue": "T00100"
+        }
+      ]
+    },
+    {
+      "name": "metropolitan statistical area/micropolitan statistical area",
+      "exampleValue": "35620",
+      "geoLevelDisplay": "310",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "state (or part)",
+      "exampleValue": "06",
+      "geoLevelDisplay": "311",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area",
+          "exampleValue": "31080"
+        }
+      ]
+    },
+    {
+      "name": "principal city (or part)",
+      "exampleValue": "51000",
+      "geoLevelDisplay": "312",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area",
+          "exampleValue": "35620"
+        },
+        {
+          "name": "state (or part)",
+          "exampleValue": "36"
+        }
+      ]
+    },
+    {
+      "name": "county",
+      "exampleValue": "037",
+      "geoLevelDisplay": "313",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area",
+          "exampleValue": "31080"
+        },
+        {
+          "name": "state (or part)",
+          "exampleValue": "06"
+        }
+      ]
+    },
+    {
+      "name": "metropolitan division",
+      "exampleValue": "35614",
+      "geoLevelDisplay": "314",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area",
+          "exampleValue": "35620"
+        }
+      ]
+    },
+    {
+      "name": "state (or part)",
+      "exampleValue": "36",
+      "geoLevelDisplay": "315",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area",
+          "exampleValue": "35620"
+        },
+        {
+          "name": "metropolitan division",
+          "exampleValue": "35614"
+        }
+      ]
+    },
+    {
+      "name": "county",
+      "exampleValue": "037",
+      "geoLevelDisplay": "316",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area",
+          "exampleValue": "31080"
+        },
+        {
+          "name": "metropolitan division",
+          "exampleValue": "31084"
+        },
+        {
+          "name": "state (or part)",
+          "exampleValue": "06"
+        }
+      ]
+    },
+    {
+      "name": "metropolitan statistical area/micropolitan statistical area (or part)",
+      "exampleValue": "31080",
+      "geoLevelDisplay": "320",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        }
+      ]
+    },
+    {
+      "name": "principal city (or part)",
+      "exampleValue": "51000",
+      "geoLevelDisplay": "321",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "36"
+        },
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area (or part)",
+          "exampleValue": "35620"
+        }
+      ]
+    },
+    {
+      "name": "county",
+      "exampleValue": "037",
+      "geoLevelDisplay": "322",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area (or part)",
+          "exampleValue": "31080"
+        }
+      ]
+    },
+    {
+      "name": "metropolitan division (or part)",
+      "exampleValue": "35614",
+      "geoLevelDisplay": "323",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "36"
+        },
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area (or part)",
+          "exampleValue": "35620"
+        }
+      ]
+    },
+    {
+      "name": "county",
+      "exampleValue": "037",
+      "geoLevelDisplay": "324",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area (or part)",
+          "exampleValue": "31080"
+        },
+        {
+          "name": "metropolitan division (or part)",
+          "exampleValue": "31084"
+        }
+      ]
+    },
+    {
+      "name": "combined statistical area",
+      "exampleValue": "408",
+      "geoLevelDisplay": "330",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "state (or part)",
+      "exampleValue": "06",
+      "geoLevelDisplay": "331",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "combined statistical area",
+          "exampleValue": "348"
+        }
+      ]
+    },
+    {
+      "name": "metropolitan statistical area/micropolitan statistical area",
+      "exampleValue": "35620",
+      "geoLevelDisplay": "332",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "combined statistical area",
+          "exampleValue": "408"
+        }
+      ]
+    },
+    {
+      "name": "state (or part)",
+      "exampleValue": "06",
+      "geoLevelDisplay": "333",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "combined statistical area",
+          "exampleValue": "348"
+        },
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area",
+          "exampleValue": "31080"
+        }
+      ]
+    },
+    {
+      "name": "combined statistical area (or part)",
+      "exampleValue": "348",
+      "geoLevelDisplay": "340",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        }
+      ]
+    },
+    {
+      "name": "metropolitan statistical area/micropolitan statistical area (or part)",
+      "exampleValue": "31080",
+      "geoLevelDisplay": "341",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "combined statistical area (or part)",
+          "exampleValue": "348"
+        }
+      ]
+    },
+    {
+      "name": "urban area",
+      "exampleValue": "63217",
+      "geoLevelDisplay": "400",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "state (or part)",
+      "exampleValue": "36",
+      "geoLevelDisplay": "410",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "urban area",
+          "exampleValue": "63217"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "037",
+      "geoLevelDisplay": "430",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "urban area",
+          "exampleValue": "51445"
+        },
+        {
+          "name": "state (or part)",
+          "exampleValue": "06"
+        }
+      ]
+    },
+    {
+      "name": "congressional district",
+      "exampleValue": "98",
+      "geoLevelDisplay": "500",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "013",
+      "geoLevelDisplay": "510",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "04"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "04"
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land (or part)",
+      "exampleValue": "5620",
+      "geoLevelDisplay": "550",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "01"
+        }
+      ]
+    },
+    {
+      "name": "state legislative district (upper chamber)",
+      "exampleValue": "039",
+      "geoLevelDisplay": "610",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "073",
+      "geoLevelDisplay": "612",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "039"
+        }
+      ]
+    },
+    {
+      "name": "state legislative district (lower chamber)",
+      "exampleValue": "027",
+      "geoLevelDisplay": "620",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "067",
+      "geoLevelDisplay": "622",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "010"
+        }
+      ]
+    },
+    {
+      "name": "public use microdata area",
+      "exampleValue": "04412",
+      "geoLevelDisplay": "795",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "36",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "zip code tabulation area",
+      "exampleValue": "77494",
+      "geoLevelDisplay": "860",
+      "referenceDate": "2023-01-01"
+    },
+    {
+      "name": "school district (elementary)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "950",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "school district (secondary)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "960",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "school district (unified)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "970",
+      "referenceDate": "2023-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "groups": [
+    {
+      "name": "P1",
+      "description": "RACE",
+      "variables": "https://api.census.gov/data/2020/dec/pl/groups/P1.json",
+      "universe ": "TOTAL_POP"
+    },
+    {
+      "name": "P2",
+      "description": "HISPANIC OR LATINO, AND NOT HISPANIC OR LATINO BY RACE",
+      "variables": "https://api.census.gov/data/2020/dec/pl/groups/P2.json",
+      "universe ": "TOTAL_POP"
+    },
+    {
+      "name": "P3",
+      "description": "RACE FOR THE POPULATION 18 YEARS AND OVER",
+      "variables": "https://api.census.gov/data/2020/dec/pl/groups/P3.json",
+      "universe ": "TOTAL_POP_18_OVER"
+    },
+    {
+      "name": "P4",
+      "description": "HISPANIC OR LATINO, AND NOT HISPANIC OR LATINO BY RACE FOR THE POPULATION 18 YEARS AND OVER",
+      "variables": "https://api.census.gov/data/2020/dec/pl/groups/P4.json",
+      "universe ": "TOTAL_POP_18_OVER"
+    },
+    {
+      "name": "P5",
+      "description": "GROUP QUARTERS POPULATION BY MAJOR GROUP QUARTERS TYPE",
+      "variables": "https://api.census.gov/data/2020/dec/pl/groups/P5.json",
+      "universe ": "GQ_POP"
+    },
+    {
+      "name": "H1",
+      "description": "OCCUPANCY STATUS",
+      "variables": "https://api.census.gov/data/2020/dec/pl/groups/H1.json",
+      "universe ": "HOUSING_UNIT"
+    }
+  ]
+}

@@ -1,0 +1,3215 @@
+{
+ "@context": "https://project-open-data.cio.gov/v1.1/schema/catalog.jsonld",
+ "@id": "https://api.census.gov/data.json",
+ "@type": "Catalog",
+ "homepage": "https://www.census.gov/developer/",
+ "conformsTo": {
+  "@id": "https://project-open-data.cio.gov/v1.1/schema",
+  "@type": "Standard"
+ },
+ "describedBy": "https://project-open-data.cio.gov/v1.1/schema/catalog.json",
+ "dataset": [
+  {
+   "c_vintage": 2000,
+   "c_dataset": [
+    "dec",
+    "pl"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2000/dec/pl/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2000/dec/pl/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2000/dec/pl/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2000/dec/pl/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2000/dec/pl/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2000/dec/pl/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "Decennial Census: Redistricting Data (PL 94-171)",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "Public Law 94-171, enacted in 1975, directs the Census Bureau to make special preparations to provide redistricting data needed by the 50 states. It specifies that within a year following Census Day, the Census Bureau must send the governor and legislative leadership in each state the data they need to redraw districts for the United States Congress and state legislature. To meet this legal requirement, the Census Bureau set up a program that affords state officials an opportunity before each decennial census to define the small areas for which they wish to receive census population totals for redistricting purposes. Officials may receive data for voting districts (e.g., election precincts, wards) and state house and senate districts, in addition to standard census geographic areas such as counties, cities, census tracts, and tabulation blocks. State participation in defining areas is voluntary and nonpartisan.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2000/dec/pl",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "Census Bureau Call Center",
+    "hasEmail": "mailto:pio@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/DECENNIALPL2000",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2020-03-17 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2005,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2005/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2005/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2005/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2005/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2005/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2005/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex.  Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more.  Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2005/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2005",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-08-27 12:50:06.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2006,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2006/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2006/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2006/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2006/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2006/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2006/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex.  Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more.  Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2006/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2006",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-08-27 10:47:47.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2007,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2007/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2007/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2007/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2007/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2007/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2007/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex.  Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more.  Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2007/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2007",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-08-27 10:05:20.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2008,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2008/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2008/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2008/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2008/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2008/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2008/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex.  Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more.  Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2008/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2008",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-08-27 07:30:33.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2009,
+   "c_dataset": [
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2009/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2009/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2009/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2009/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2009/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2009/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "2005-2009 American Community Survey 5-Year Estimates",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population.  Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (114th congress), all counties, all places, and all tracts and block groups.  Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2009/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "http://api.census.gov/data/id/ACSSF5Y2009",
+   "keyword": [
+    "Income",
+    "Marital",
+    "Poverty"
+   ],
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2017-05-23",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "http://www.census.gov/developers/"
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2009,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2009/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2009/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2009/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2009/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2009/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2009/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex.  Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more.  Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2009/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2009",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-08-26 10:52:39.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2009,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2009/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2009/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2009/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2009/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2009/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2009/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 5-Year Estimates: Detailed Tables 5-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population.  Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (114th congress), all counties, all places, and all tracts and block groups.  Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2009/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2009",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-08-27 13:11:18.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2010,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2010/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2010/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2010/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2010/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2010/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2010/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is a nationwide survey designed to provide communities a fresh look at how they are changing. The ACS replaced the decennial census long form in 2010 and thereafter by collecting long form type information throughout the decade rather than only once every 10 years. Questionnaires are mailed to a sample of addresses to obtain information about households -- that is, about each person and the housing unit itself. The American Community Survey produces demographic, social, housing and economic estimates in the form of 1 and 5-year estimates based on population thresholds. The strength of the ACS is in estimating population and housing characteristics. The 2012 data provide key estimates for each of the topic areas covered by the ACS for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Although the ACS produces population, demographic and housing unit estimates,it is the Census Bureau's Population Estimates Program that produces and disseminates the official estimates of the population for the nation, states, counties, cities and towns, and estimates of housing units for states and counties. For 2010 and other decennial census years, the Decennial Census provides the official counts of population and housing units.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2010/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2010",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2010,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2010/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2010/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2010/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2010/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2010/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2010/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population.  Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (114th congress), all counties, all places, and all tracts and block groups.  Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2010/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2010",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2010,
+   "c_dataset": [
+    "dec",
+    "pl"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2010/dec/pl/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2010/dec/pl/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2010/dec/pl/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2010/dec/pl/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2010/dec/pl/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2010/dec/pl/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "Decennial Census: Redistricting Data (PL 94-171)",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "Public Law 94-171, enacted in 1975, directs the Census Bureau to make special preparations to provide redistricting data needed by the 50 states. It specifies that within a year following Census Day, the Census Bureau must send the governor and legislative leadership in each state the data they need to redraw congressional and state legislative districts. To meet this legal requirement, the Census Bureau set up a program that affords the states an opportunity before each decennial census to define the small areas for which they wish to receive census population totals for redistricting. Officials may receive data for voting districts (e.g., election precincts, wards) and state house and senate districts, in addition to standard census geographic areas such as counties, cities, census tracts, and tabulation blocks. State participation in defining areas is voluntary and nonpartisan.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2010/dec/pl",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "Census Bureau Call Center",
+    "hasEmail": "mailto:pio@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/DECENNIALPL2010",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-07-18 08:36:06.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2011,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2011/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2011/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2011/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2011/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2011/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2011/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is a nationwide survey designed to provide communities a fresh look at how they are changing. The ACS replaced the decennial census long form in 2010 and thereafter by collecting long form type information throughout the decade rather than only once every 10 years. Questionnaires are mailed to a sample of addresses to obtain information about households -- that is, about each person and the housing unit itself. The American Community Survey produces demographic, social, housing and economic estimates in the form of 1 and 5-year estimates based on population thresholds. The strength of the ACS is in estimating population and housing characteristics. The 2012 data provide key estimates for each of the topic areas covered by the ACS for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Although the ACS produces population, demographic and housing unit estimates,it is the Census Bureau's Population Estimates Program that produces and disseminates the official estimates of the population for the nation, states, counties, cities and towns, and estimates of housing units for states and counties. For 2010 and other decennial census years, the Decennial Census provides the official counts of population and housing units.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2011/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2011",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2011,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2011/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2011/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2011/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2011/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2011/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2011/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2011/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2011",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2012,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2012/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2012/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2012/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2012/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2012/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2012/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is a nationwide survey designed to provide communities a fresh look at how they are changing. The ACS replaced the decennial census long form in 2010 and thereafter by collecting long form type information throughout the decade rather than only once every 10 years. Questionnaires are mailed to a sample of addresses to obtain information about households -- that is, about each person and the housing unit itself. The American Community Survey produces demographic, social, housing and economic estimates in the form of 1 and 5-year estimates based on population thresholds. The strength of the ACS is in estimating population and housing characteristics. The 2012 data provide key estimates for each of the topic areas covered by the ACS for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Although the ACS produces population, demographic and housing unit estimates,it is the Census Bureau's Population Estimates Program that produces and disseminates the official estimates of the population for the nation, states, counties, cities and towns, and estimates of housing units for states and counties. For 2010 and other decennial census years, the Decennial Census provides the official counts of population and housing units.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2012/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2012",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2012,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2012/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2012/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2012/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2012/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2012/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2012/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2012/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2012",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2013,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2013/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2013/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2013/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2013/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2013/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2013/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is a nationwide survey designed to provide communities a fresh look at how they are changing. The ACS replaced the decennial census long form in 2010 and thereafter by collecting long form type information throughout the decade rather than only once every 10 years. Questionnaires are mailed to a sample of addresses to obtain information about households -- that is, about each person and the housing unit itself. The American Community Survey produces demographic, social, housing and economic estimates in the form of 1 and 5-year estimates based on population thresholds. The strength of the ACS is in estimating population and housing characteristics. The 2012 data provide key estimates for each of the topic areas covered by the ACS for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Although the ACS produces population, demographic and housing unit estimates,it is the Census Bureau's Population Estimates Program that produces and disseminates the official estimates of the population for the nation, states, counties, cities and towns, and estimates of housing units for states and counties. For 2010 and other decennial census years, the Decennial Census provides the official counts of population and housing units.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2013/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2013",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2013,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2013/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2013/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2013/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2013/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2013/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2013/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2013/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2013",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2014,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2014/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2014/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2014/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2014/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2014/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2014/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2014/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2014",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-05 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2014,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2014/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2014/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2014/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2014/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2014/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2014/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2014/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2014",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-04 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2015,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2015/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2015/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2015/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2015/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2015/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2015/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is a nationwide survey designed to provide communities a fresh look at how they are changing. The ACS replaced the decennial census long form in 2010 and thereafter by collecting long form type information throughout the decade rather than only once every 10 years. Questionnaires are mailed to a sample of addresses to obtain information about households -- that is, about each person and the housing unit itself. The American Community Survey produces demographic, social, housing and economic estimates in the form of 1 and 5-year estimates based on population thresholds. The strength of the ACS is in estimating population and housing characteristics. The 2012 data provide key estimates for each of the topic areas covered by the ACS for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Although the ACS produces population, demographic and housing unit estimates,it is the Census Bureau's Population Estimates Program that produces and disseminates the official estimates of the population for the nation, states, counties, cities and towns, and estimates of housing units for states and counties. For 2010 and other decennial census years, the Decennial Census provides the official counts of population and housing units.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2015/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2015",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2021-03-24 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2015,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2015/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2015/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2015/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2015/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2015/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2015/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2015/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2015",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-05 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2016,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2016/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2016/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2016/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2016/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2016/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2016/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2016/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2016",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-05 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2016,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2016/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2016/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2016/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2016/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2016/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2016/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2016/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2016",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-07-05 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2017,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2017/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2017/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2017/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2017/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2017/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2017/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2017/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2017",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-08-21 07:11:43.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2017,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2017/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2017/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2017/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2017/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2017/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2017/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2017/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2017",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-09-06 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2018,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2018/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2018/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2018/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2018/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2018/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2018/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2018/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2018",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-06-25 15:57:36.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2018,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2018/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2018/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2018/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2018/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2018/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2018/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 5-Year Estimates: Detailed Tables 5-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2018/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:Acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2018",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-10-22 16:28:02.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2019,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2019/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2019/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2019/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2019/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2019/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2019/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detail Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2019/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:Acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2019",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2020-04-03 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2019,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2019/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2019/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2019/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2019/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2019/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2019/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 5-Year Estimates: Detailed Tables 5-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (116th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2019/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:Acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2019",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2020-04-03 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2020,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2020/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2020/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2020/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2020/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2020/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2020/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 5-Year Estimates: Detailed Tables 5-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts (117th Congress), all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2020/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2020",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2021-07-13 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2020/2020"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2020,
+   "c_dataset": [
+    "dec",
+    "pl"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2020/dec/pl/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2020/dec/pl/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2020/dec/pl/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2020/dec/pl/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2020/dec/pl/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2020/dec/pl/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "Decennial Census: Redistricting Data (PL 94-171)",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "Public Law 94-171, enacted in 1975, directs the Census Bureau to make special preparations to provide redistricting data needed by the 50 states. It specifies that within a year following Census Day, the Census Bureau must send the governor and legislative leadership in each state the data they need to redraw districts for the United States Congress and state legislature. To meet this legal requirement, the Census Bureau set up a program that affords state officials an opportunity before each decennial census to define the small areas for which they wish to receive census population totals for redistricting purposes. Officials may receive data for voting districts (e.g., election precincts, wards) and state house and senate districts, in addition to standard census geographic areas such as counties, cities, census tracts, and tabulation blocks. State participation in defining areas is voluntary and nonpartisan.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2020/dec/pl",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "Census Bureau Call Center",
+    "hasEmail": "mailto:pio@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/DECENNIALPL2020",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2020-05-28 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2020/2020"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2021,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2021/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2021/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2021/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2021/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2021/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2021/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detailed Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2021/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2021",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2022-04-29 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2021/2021"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2021,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2021/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2021/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2021/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2021/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2021/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2021/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 5-Year Estimates: Detailed Tables 5-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts, all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2021/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2021",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2022-08-08 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2021/2021"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2022,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2022/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2022/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2022/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2022/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2022/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2022/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 1-Year Estimates: Detailed Tables 1-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detailed Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2022/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2022",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2023-04-24 14:51:53.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2022/2022"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2022,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2022/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2022/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2022/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2022/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2022/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2022/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "American Community Survey: 5-Year Estimates: Detailed Tables 5-Year",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts, all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2022/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2022",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2023-09-05 12:01:39.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2022/2022"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2023,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2023/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2023/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2023/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2023/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2023/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2023/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detailed Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2023/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2023",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2024-04-24 06:11:27.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2023/2023"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2023,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2023/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2023/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2023/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2023/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2023/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2023/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts, all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2023/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2023",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2024-09-06 17:27:47.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2023/2023"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2024,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2024/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2024/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2024/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2024/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2024/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2024/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detailed Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2024/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2024",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2025-02-27 18:54:51.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2024/2024"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2024,
+   "c_dataset": [
+    "acs",
+    "acs5"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2024/acs/acs5/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2024/acs/acs5/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2024/acs/acs5/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2024/acs/acs5/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2024/acs/acs5/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2024/acs/acs5/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 5-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Summary files include the following geographies: nation, all states (including DC and Puerto Rico), all metropolitan areas, all congressional districts, all counties, all places, and all tracts and block groups. Summary files contain the most detailed cross-tabulations, many of which are published down to block groups. The data are population and housing counts. There are over 64,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2024/acs/acs5",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT5Y2024",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2025-09-02 17:33:50.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2024/2024"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 2025,
+   "c_dataset": [
+    "acs",
+    "acs1"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/2025/acs/acs1/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/2025/acs/acs1/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/2025/acs/acs1/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/2025/acs/acs1/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/2025/acs/acs1/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/2025/acs/acs1/sorts.json",
+   "c_isAggregate": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "ACS 1-Year Detailed Tables",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The American Community Survey (ACS) is an ongoing survey that provides data every year -- giving communities the current information they need to plan investments and services. The ACS covers a broad range of topics about social, economic, demographic, and housing characteristics of the U.S. population. Much of the ACS data provided on the Census Bureau's Web site are available separately by age group, race, Hispanic origin, and sex. Summary files, Subject tables, Data profiles, and Comparison profiles are available for the nation, all 50 states, the District of Columbia, Puerto Rico, every congressional district, every metropolitan area, and all counties and places with populations of 65,000 or more. Detailed Tables contain the most detailed cross-tabulations published for areas 65k and more. The data are population counts. There are over 31,000 variables in this dataset.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/2025/acs/acs1",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "American Community Survey Office",
+    "hasEmail": "mailto:acso.users.support@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ACSDT1Y2025",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2026-03-19 10:20:28.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "2025/2025"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "US"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_dataset": [
+    "timeseries",
+    "asm",
+    "area2012"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/timeseries/asm/area2012/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/timeseries/asm/area2012/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/timeseries/asm/area2012/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/timeseries/asm/area2012/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/timeseries/asm/area2012/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/timeseries/asm/area2012/sorts.json",
+   "c_isTimeseries": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "Annual Economic Surveys: Annual Survey of Manufactures Area",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The Annual Survey of Manufactures (ASM) provides key intercensal measures of manufacturing activity, products, and location for the public and private sectors. The ASM provides the best current measure of current U.S. manufacturing industry outputs, inputs, and operating status, and is the primary basis for updates of the Longitudinal Research Database (LRD). Census Bureau staff and academic researchers with sworn agent status use the LRD for micro data analysis.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/timeseries/asm/area2012",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "Data User Outreach",
+    "hasEmail": "mailto:Ewd.outreach@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/ASMAREA2012",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2018-12-13 00:00:00.0",
+   "programCode": [
+    "006:007"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_dataset": [
+    "timeseries",
+    "eits",
+    "ftd"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/timeseries/eits/ftd/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/timeseries/eits/ftd/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/timeseries/eits/ftd/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/timeseries/eits/ftd/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/timeseries/eits/ftd/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/timeseries/eits/ftd/sorts.json",
+   "c_isTimeseries": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "Time Series Economic Indicators Time Series -: U.S. International Trade in Goods and Services",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The U.S. Census Bureau.s economic indicator surveys provide monthly and quarterly data that are timely, reliable, and offer comprehensive measures of the U.S. economy. These surveys produce a variety of statistics covering construction, housing, international trade, retail trade, wholesale trade, services and manufacturing. The survey data provide measures of economic activity that allow analysis of economic performance and inform business investment and policy decisions. Other data included, which are not considered principal economic indicators, are the Quarterly Summary of State & Local Taxes, Quarterly Survey of Public Pensions, and the Manufactured Homes Survey.  For information on the reliability and use of the data, including important notes on estimation and sampling variance, seasonal adjustment, measures of sampling variability, and other information pertinent to the economic indicators, visit the individual programs' webpages - http://www.census.gov/cgi-bin/briefroom/BriefRm.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/timeseries/eits/ftd",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "Economic Indicators Mail List",
+    "hasEmail": "mailto:econ.indicators@census.gov"
+   },
+   "identifier": "http://api.census.gov/data/id/EITSFTD",
+   "keyword": [
+    "census"
+   ],
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2017-02-23",
+   "programCode": [
+    "006:007"
+   ],
+   "references": [
+    "http://www.census.gov/developers/"
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_dataset": [
+    "timeseries",
+    "bds"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/timeseries/bds/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/timeseries/bds/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/timeseries/bds/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/timeseries/bds/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/timeseries/bds/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/timeseries/bds/sorts.json",
+   "c_isTimeseries": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "Time Series: Business Dynamics Statistics",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "The Business Dynamics Statistics (BDS) is a public use data set providing annual aggregate measures of establishment openings and closings, firm startups and shutdowns, and job creation and destruction. These measures are available for the entire economy, and by industrial sector, 3-digit and 4-digit NAICS, state, MSA, and county. They are also available by firm and establishment size and age. For more information about the dataset see: https://www.census.gov/programs-surveys/bds.html",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/timeseries/bds",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "Business Statistics Branch, Economy -Wide Division",
+    "hasEmail": "mailto:ewd.bds@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/BDSTIMESERIES",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2021-01-13 00:00:00.0",
+   "programCode": [
+    "006:007"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "1978/2023"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 1990,
+   "c_dataset": [
+    "cps",
+    "basic",
+    "jan"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/1990/cps/basic/jan/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/1990/cps/basic/jan/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/1990/cps/basic/jan/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/1990/cps/basic/jan/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/1990/cps/basic/jan/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/1990/cps/basic/jan/sorts.json",
+   "c_isMicrodata": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "Jan 1990 Current Population Survey: Basic Monthly",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "To provide estimates of employment, unemployment, and other characteristics of the general labor force, of the population as a whole, and of various subgroups of the population. Monthly labor force data for the country are used by the Bureau of Labor Statistics (BLS) to determine the distribution of funds under the Job Training Partnership Act. These data are collected through combined computer-assisted personal interviewing (CAPI) and computer-assisted telephone interviewing (CATI). In addition to the labor force data, the CPS basic funding provides annual data on work experience, income, and migration from the March Annual Demographic Supplement and on school enrollment of the population from the October Supplement. Other supplements, some of which are sponsored by other agencies, are conducted biennially or intermittently.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/1990/cps/basic/jan",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "CPS Staff",
+    "hasEmail": "mailto:dsd.cps@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/CPSBASIC199001",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2021-12-16 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 1990,
+   "c_dataset": [
+    "cps",
+    "basic",
+    "jul"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/1990/cps/basic/jul/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/1990/cps/basic/jul/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/1990/cps/basic/jul/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/1990/cps/basic/jul/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/1990/cps/basic/jul/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/1990/cps/basic/jul/sorts.json",
+   "c_isMicrodata": true,
+   "c_isCube": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "Jul 1990 Current Population Survey: Basic Monthly",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "To provide estimates of employment, unemployment, and other characteristics of the general labor force, of the population as a whole, and of various subgroups of the population. Monthly labor force data for the country are used by the Bureau of Labor Statistics (BLS) to determine the distribution of funds under the Job Training Partnership Act. These data are collected through combined computer-assisted personal interviewing (CAPI) and computer-assisted telephone interviewing (CATI). In addition to the labor force data, the CPS basic funding provides annual data on work experience, income, and migration from the March Annual Demographic Supplement and on school enrollment of the population from the October Supplement. Other supplements, some of which are sponsored by other agencies, are conducted biennially or intermittently.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/1990/cps/basic/jul",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "CPS Staff",
+    "hasEmail": "mailto:dsd.cps@census.gov"
+   },
+   "identifier": "https://api.census.gov/data/id/CPSBASIC199007",
+   "keyword": [
+    "census"
+   ],
+   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2021-12-16 00:00:00.0",
+   "programCode": [
+    "006:004"
+   ],
+   "references": [
+    "https://www.census.gov/developers/"
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 1986,
+   "c_dataset": [
+    "cbp"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/1986/cbp/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/1986/cbp/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/1986/cbp/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/1986/cbp/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/1986/cbp/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/1986/cbp/sorts.json",
+   "c_isAggregate": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "1986 County Business Patterns: Business Patterns",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "County Business Patterns (CBP) is an annual series that provides economic data by industry at the U.S., State, County and Metropolitan Area levels. This series includes the number of establishments, employment during the week of March 12, first quarter payroll, and annual payroll. CBP provides statistics for businesses with paid employees for the U.S., Puerto Rico, and the Island Areas. Census Bureau staff identified a processing error that affects selected data from the 2014 County Business Patterns (CBP). As a result, we suppressed 2014 employment and payroll totals in the Health Care and Social Assistance sector (Sector 62) for the following geographies: U.S.; Michigan; Battle Creek, MI metro area; Calhoun County, MI; and the 3rd congressional district of Michigan. This processing error did not affect other sectors. While suppressed values can be derived by subtraction, we do not recommend using the derived values in any analyses.  The Census Bureau plans to release revised statistics at a later date.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/1986/cbp",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "CBP Staff",
+    "hasEmail": "mailto:ewd.county.business.patterns@census.gov"
+   },
+   "identifier": "http://api.census.gov/data/id/CBP1986",
+   "keyword": [
+    "census"
+   ],
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-02-13",
+   "programCode": [
+    "006:007"
+   ],
+   "references": [
+    "http://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "1986/1986"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 1991,
+   "c_dataset": [
+    "cbp"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/1991/cbp/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/1991/cbp/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/1991/cbp/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/1991/cbp/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/1991/cbp/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/1991/cbp/sorts.json",
+   "c_isAggregate": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "1991 County Business Patterns: Business Patterns",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "County Business Patterns (CBP) is an annual series that provides economic data by industry at the U.S., State, County and Metropolitan Area levels. This series includes the number of establishments, employment during the week of March 12, first quarter payroll, and annual payroll. CBP provides statistics for businesses with paid employees for the U.S., Puerto Rico, and the Island Areas. Census Bureau staff identified a processing error that affects selected data from the 2014 County Business Patterns (CBP). As a result, we suppressed 2014 employment and payroll totals in the Health Care and Social Assistance sector (Sector 62) for the following geographies: U.S.; Michigan; Battle Creek, MI metro area; Calhoun County, MI; and the 3rd congressional district of Michigan. This processing error did not affect other sectors. While suppressed values can be derived by subtraction, we do not recommend using the derived values in any analyses.  The Census Bureau plans to release revised statistics at a later date.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/1991/cbp",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "CBP Staff",
+    "hasEmail": "mailto:ewd.county.business.patterns@census.gov"
+   },
+   "identifier": "http://api.census.gov/data/id/CBP1991",
+   "keyword": [
+    "census"
+   ],
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-02-13",
+   "programCode": [
+    "006:007"
+   ],
+   "references": [
+    "http://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "1991/1991"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 1987,
+   "c_dataset": [
+    "cbp"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/1987/cbp/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/1987/cbp/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/1987/cbp/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/1987/cbp/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/1987/cbp/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/1987/cbp/sorts.json",
+   "c_isAggregate": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "1987 County Business Patterns: Business Patterns",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "County Business Patterns (CBP) is an annual series that provides economic data by industry at the U.S., State, County and Metropolitan Area levels. This series includes the number of establishments, employment during the week of March 12, first quarter payroll, and annual payroll. CBP provides statistics for businesses with paid employees for the U.S., Puerto Rico, and the Island Areas. Census Bureau staff identified a processing error that affects selected data from the 2014 County Business Patterns (CBP). As a result, we suppressed 2014 employment and payroll totals in the Health Care and Social Assistance sector (Sector 62) for the following geographies: U.S.; Michigan; Battle Creek, MI metro area; Calhoun County, MI; and the 3rd congressional district of Michigan. This processing error did not affect other sectors. While suppressed values can be derived by subtraction, we do not recommend using the derived values in any analyses.  The Census Bureau plans to release revised statistics at a later date.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/1987/cbp",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "CBP Staff",
+    "hasEmail": "mailto:ewd.county.business.patterns@census.gov"
+   },
+   "identifier": "http://api.census.gov/data/id/CBP1987",
+   "keyword": [
+    "census"
+   ],
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-02-13",
+   "programCode": [
+    "006:007"
+   ],
+   "references": [
+    "http://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "1987/1987"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  },
+  {
+   "c_vintage": 1992,
+   "c_dataset": [
+    "cbp"
+   ],
+   "c_geographyLink": "https://api.census.gov/data/1992/cbp/geography.json",
+   "c_variablesLink": "https://api.census.gov/data/1992/cbp/variables.json",
+   "c_tagsLink": "https://api.census.gov/data/1992/cbp/tags.json",
+   "c_examplesLink": "https://api.census.gov/data/1992/cbp/examples.json",
+   "c_groupsLink": "https://api.census.gov/data/1992/cbp/groups.json",
+   "c_sorts_url": "https://api.census.gov/data/1992/cbp/sorts.json",
+   "c_isAggregate": true,
+   "c_isAvailable": true,
+   "@type": "Dataset",
+   "title": "1992 County Business Patterns: Business Patterns",
+   "rights": "public",
+   "bureauCode": [
+    "006:07"
+   ],
+   "description": "County Business Patterns (CBP) is an annual series that provides economic data by industry at the U.S., State, County and Metropolitan Area levels. This series includes the number of establishments, employment during the week of March 12, first quarter payroll, and annual payroll. CBP provides statistics for businesses with paid employees for the U.S., Puerto Rico, and the Island Areas. Census Bureau staff identified a processing error that affects selected data from the 2014 County Business Patterns (CBP). As a result, we suppressed 2014 employment and payroll totals in the Health Care and Social Assistance sector (Sector 62) for the following geographies: U.S.; Michigan; Battle Creek, MI metro area; Calhoun County, MI; and the 3rd congressional district of Michigan. This processing error did not affect other sectors. While suppressed values can be derived by subtraction, we do not recommend using the derived values in any analyses.  The Census Bureau plans to release revised statistics at a later date.",
+   "distribution": [
+    {
+     "@type": "dcat:Distribution",
+     "accessURL": "https://api.census.gov/data/1992/cbp",
+     "description": "API endpoint",
+     "format": "API",
+     "mediaType": "application/json",
+     "title": "API endpoint"
+    }
+   ],
+   "contactPoint": {
+    "fn": "CBP Staff",
+    "hasEmail": "mailto:ewd.county.business.patterns@census.gov"
+   },
+   "identifier": "http://api.census.gov/data/id/CBP1992",
+   "keyword": [
+    "census"
+   ],
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "modified": "2019-02-13",
+   "programCode": [
+    "006:007"
+   ],
+   "references": [
+    "http://www.census.gov/developers/"
+   ],
+   "temporal": [
+    {
+     "@type": "PeriodOfTime",
+     "description": "1992/1992"
+    }
+   ],
+   "spatial": [
+    {
+     "@type": "Location",
+     "description": "United States"
+    }
+   ],
+   "publisher": {
+    "@type": "org:Organization",
+    "name": "U.S. Census Bureau",
+    "subOrganizationOf": {
+     "@type": "org:Organization",
+     "name": "U.S. Department Of Commerce",
+     "subOrganizationOf": {
+      "@type": "org:Organization",
+      "name": "U.S. Government"
+     }
+    }
+   }
+  }
+ ]
+}

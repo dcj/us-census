@@ -1,0 +1,1589 @@
+{
+  "get": [
+    "NAME"
+  ],
+  "tabulate": [
+  ],
+  "fips": [
+    {
+      "name": "us",
+      "exampleValue": "1",
+      "geoLevelDisplay": "010",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "region",
+      "exampleValue": "3",
+      "geoLevelDisplay": "020",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "division",
+      "exampleValue": "5",
+      "geoLevelDisplay": "030",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "state",
+      "exampleValue": "06",
+      "geoLevelDisplay": "040",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "county",
+      "exampleValue": "037",
+      "geoLevelDisplay": "050",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "county subdivision",
+      "exampleValue": "91835",
+      "geoLevelDisplay": "060",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48"
+        },
+        {
+          "name": "county",
+          "exampleValue": "201",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "subminor civil division",
+      "exampleValue": "76644",
+      "geoLevelDisplay": "067",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "county",
+          "exampleValue": "127"
+        },
+        {
+          "name": "county subdivision",
+          "exampleValue": "57247"
+        }
+      ]
+    },
+    {
+      "name": "block",
+      "exampleValue": "1006",
+      "geoLevelDisplay": "100",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "county",
+          "exampleValue": "037",
+          "wildcard": true
+        },
+        {
+          "name": "tract",
+          "exampleValue": "265301",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "tract",
+      "exampleValue": "018700",
+      "geoLevelDisplay": "140",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "county",
+          "exampleValue": "073",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "block group",
+      "exampleValue": "1",
+      "geoLevelDisplay": "150",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "county",
+          "exampleValue": "073",
+          "wildcard": true
+        },
+        {
+          "name": "tract",
+          "exampleValue": "018700",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "037",
+      "geoLevelDisplay": "155",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "place",
+          "exampleValue": "44000"
+        }
+      ]
+    },
+    {
+      "name": "place",
+      "exampleValue": "51000",
+      "geoLevelDisplay": "160",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "36",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "consolidated city",
+      "exampleValue": "36000",
+      "geoLevelDisplay": "170",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "18"
+        }
+      ]
+    },
+    {
+      "name": "place (or part)",
+      "exampleValue": "36003",
+      "geoLevelDisplay": "172",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "18"
+        },
+        {
+          "name": "consolidated city",
+          "exampleValue": "36000"
+        }
+      ]
+    },
+    {
+      "name": "alaska native regional corporation",
+      "exampleValue": "17140",
+      "geoLevelDisplay": "230",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "02",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land",
+      "exampleValue": "5620",
+      "geoLevelDisplay": "250",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "american indian area/alaska native area (reservation or statistical entity only)",
+      "exampleValue": "5620R",
+      "geoLevelDisplay": "252",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "american indian area (off-reservation trust land only)/hawaiian home land",
+      "exampleValue": "2430T",
+      "geoLevelDisplay": "254",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land (or part)",
+      "exampleValue": "5620",
+      "geoLevelDisplay": "280",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        }
+      ]
+    },
+    {
+      "name": "tribal subdivision/remainder (or part)",
+      "exampleValue": "640",
+      "geoLevelDisplay": "281",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "american indian area/alaska native area/hawaiian home land (or part)",
+          "exampleValue": "5550"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "143",
+      "geoLevelDisplay": "282",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "american indian area/alaska native area/hawaiian home land (or part)",
+          "exampleValue": "5620"
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area (reservation or statistical entity only) (or part)",
+      "exampleValue": "5620R",
+      "geoLevelDisplay": "283",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "143",
+      "geoLevelDisplay": "285",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "american indian area/alaska native area (reservation or statistical entity only) (or part)",
+          "exampleValue": "5620R"
+        }
+      ]
+    },
+    {
+      "name": "american indian area (off-reservation trust land only)/hawaiian home land (or part)",
+      "exampleValue": "2430T",
+      "geoLevelDisplay": "286",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "35"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "031",
+      "geoLevelDisplay": "288",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "35"
+        },
+        {
+          "name": "american indian area (off-reservation trust land only)/hawaiian home land (or part)",
+          "exampleValue": "2430T"
+        }
+      ]
+    },
+    {
+      "name": "metropolitan statistical area/micropolitan statistical area",
+      "exampleValue": "35620",
+      "geoLevelDisplay": "310",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "metropolitan division",
+      "exampleValue": "35614",
+      "geoLevelDisplay": "314",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "metropolitan statistical area/micropolitan statistical area",
+          "exampleValue": "35620"
+        }
+      ]
+    },
+    {
+      "name": "combined statistical area",
+      "exampleValue": "408",
+      "geoLevelDisplay": "330",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "combined new england city and town area",
+      "exampleValue": "715",
+      "geoLevelDisplay": "335",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "new england city and town area",
+      "exampleValue": "71650",
+      "geoLevelDisplay": "350",
+      "referenceDate": "2020-01-01"
+    },
+    {
+      "name": "necta division",
+      "exampleValue": "71634",
+      "geoLevelDisplay": "355",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "new england city and town area",
+          "exampleValue": "71650"
+        }
+      ]
+    },
+    {
+      "name": "congressional district",
+      "exampleValue": "98",
+      "geoLevelDisplay": "500",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "085",
+      "geoLevelDisplay": "510",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "03"
+        }
+      ]
+    },
+    {
+      "name": "tract (or part)",
+      "exampleValue": "018700",
+      "geoLevelDisplay": "511",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "49"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "073"
+        }
+      ]
+    },
+    {
+      "name": "congressional district (or part)",
+      "exampleValue": "03",
+      "geoLevelDisplay": "512",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48"
+        },
+        {
+          "name": "county",
+          "exampleValue": "085"
+        }
+      ]
+    },
+    {
+      "name": "county subdivision (or part)",
+      "exampleValue": "92601",
+      "geoLevelDisplay": "521",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "04"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "07"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "013"
+        }
+      ]
+    },
+    {
+      "name": "place/remainder (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "531",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "98"
+        }
+      ]
+    },
+    {
+      "name": "congressional district (or part)",
+      "exampleValue": "12",
+      "geoLevelDisplay": "532",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "36"
+        },
+        {
+          "name": "place",
+          "exampleValue": "51000"
+        }
+      ]
+    },
+    {
+      "name": "consolidated city (or part)",
+      "exampleValue": "48003",
+      "geoLevelDisplay": "541",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "21"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "03"
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land (or part)",
+      "exampleValue": "5620",
+      "geoLevelDisplay": "550",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "01"
+        }
+      ]
+    },
+    {
+      "name": "tribal subdivision/remainder (or part)",
+      "exampleValue": "640",
+      "geoLevelDisplay": "553",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "01"
+        },
+        {
+          "name": "american indian area/alaska native area/hawaiian home land (or part)",
+          "exampleValue": "5550"
+        }
+      ]
+    },
+    {
+      "name": "school district (elementary) (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "570",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "98"
+        }
+      ]
+    },
+    {
+      "name": "school district (secondary) (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "571",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "98"
+        }
+      ]
+    },
+    {
+      "name": "school district (unified) (or part)",
+      "exampleValue": "00030",
+      "geoLevelDisplay": "572",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "congressional district",
+          "exampleValue": "98"
+        }
+      ]
+    },
+    {
+      "name": "state legislative district (upper chamber)",
+      "exampleValue": "025",
+      "geoLevelDisplay": "610",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "059",
+      "geoLevelDisplay": "612",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "037"
+        }
+      ]
+    },
+    {
+      "name": "county subdivision (or part)",
+      "exampleValue": "92780",
+      "geoLevelDisplay": "613",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "039"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "073"
+        }
+      ]
+    },
+    {
+      "name": "place/remainder (or part)",
+      "exampleValue": "66000",
+      "geoLevelDisplay": "614",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "039"
+        }
+      ]
+    },
+    {
+      "name": "consolidated city (or part)",
+      "exampleValue": "52004",
+      "geoLevelDisplay": "615",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "47"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "021"
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land (or part)",
+      "exampleValue": "9815",
+      "geoLevelDisplay": "616",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "37"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "019"
+        }
+      ]
+    },
+    {
+      "name": "school district (elementary) (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "617",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "025"
+        }
+      ]
+    },
+    {
+      "name": "school district (secondary) (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "618",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "025"
+        }
+      ]
+    },
+    {
+      "name": "school district (unified) (or part)",
+      "exampleValue": "22710",
+      "geoLevelDisplay": "619",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "018"
+        }
+      ]
+    },
+    {
+      "name": "state legislative district (lower chamber)",
+      "exampleValue": "067",
+      "geoLevelDisplay": "620",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        }
+      ]
+    },
+    {
+      "name": "county (or part)",
+      "exampleValue": "065",
+      "geoLevelDisplay": "622",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "067"
+        }
+      ]
+    },
+    {
+      "name": "county subdivision (or part)",
+      "exampleValue": "92780",
+      "geoLevelDisplay": "623",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "079"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "073"
+        }
+      ]
+    },
+    {
+      "name": "place/remainder (or part)",
+      "exampleValue": "67000",
+      "geoLevelDisplay": "624",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "017"
+        }
+      ]
+    },
+    {
+      "name": "consolidated city (or part)",
+      "exampleValue": "36000",
+      "geoLevelDisplay": "625",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "18"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "090"
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land (or part)",
+      "exampleValue": "2430",
+      "geoLevelDisplay": "626",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "04"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "007"
+        }
+      ]
+    },
+    {
+      "name": "school district (elementary) (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "627",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "068"
+        }
+      ]
+    },
+    {
+      "name": "school district (secondary) (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "628",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "068"
+        }
+      ]
+    },
+    {
+      "name": "school district (unified) (or part)",
+      "exampleValue": "34410",
+      "geoLevelDisplay": "629",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "017"
+        }
+      ]
+    },
+    {
+      "name": "voting district (or part)",
+      "exampleValue": "0001-1",
+      "geoLevelDisplay": "630",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "001"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "033"
+        }
+      ]
+    },
+    {
+      "name": "tract (or part)",
+      "exampleValue": "018700",
+      "geoLevelDisplay": "631",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "036"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "073"
+        }
+      ]
+    },
+    {
+      "name": "subminor civil division (or part)",
+      "exampleValue": "76644",
+      "geoLevelDisplay": "632",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "001"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "127"
+        },
+        {
+          "name": "county subdivision (or part)",
+          "exampleValue": "57247"
+        }
+      ]
+    },
+    {
+      "name": "tribal subdivision/remainder (or part)",
+      "exampleValue": "505",
+      "geoLevelDisplay": "633",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "002"
+        },
+        {
+          "name": "american indian area/alaska native area/hawaiian home land (or part)",
+          "exampleValue": "5550"
+        }
+      ]
+    },
+    {
+      "name": "alaska native regional corporation (or part)",
+      "exampleValue": "17140",
+      "geoLevelDisplay": "634",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "02"
+        },
+        {
+          "name": "state legislative district (upper chamber)",
+          "exampleValue": "00D"
+        }
+      ]
+    },
+    {
+      "name": "voting district (or part)",
+      "exampleValue": "000005",
+      "geoLevelDisplay": "635",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "001"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "077"
+        }
+      ]
+    },
+    {
+      "name": "tract (or part)",
+      "exampleValue": "018700",
+      "geoLevelDisplay": "636",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "076"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "073"
+        }
+      ]
+    },
+    {
+      "name": "subminor civil division (or part)",
+      "exampleValue": "76644",
+      "geoLevelDisplay": "637",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "002"
+        },
+        {
+          "name": "county (or part)",
+          "exampleValue": "127"
+        },
+        {
+          "name": "county subdivision (or part)",
+          "exampleValue": "57247"
+        }
+      ]
+    },
+    {
+      "name": "tribal subdivision/remainder (or part)",
+      "exampleValue": "505",
+      "geoLevelDisplay": "638",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "009"
+        },
+        {
+          "name": "american indian area/alaska native area/hawaiian home land (or part)",
+          "exampleValue": "5550"
+        }
+      ]
+    },
+    {
+      "name": "alaska native regional corporation (or part)",
+      "exampleValue": "17140",
+      "geoLevelDisplay": "639",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "02"
+        },
+        {
+          "name": "state legislative district (lower chamber)",
+          "exampleValue": "008"
+        }
+      ]
+    },
+    {
+      "name": "state legislative district (upper chamber) (or part)",
+      "exampleValue": "037",
+      "geoLevelDisplay": "640",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "county",
+          "exampleValue": "059"
+        }
+      ]
+    },
+    {
+      "name": "state legislative district (lower chamber) (or part)",
+      "exampleValue": "067",
+      "geoLevelDisplay": "641",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "county",
+          "exampleValue": "065"
+        }
+      ]
+    },
+    {
+      "name": "state legislative district (upper chamber) (or part)",
+      "exampleValue": "039",
+      "geoLevelDisplay": "642",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "place",
+          "exampleValue": "66000"
+        }
+      ]
+    },
+    {
+      "name": "state legislative district (lower chamber) (or part)",
+      "exampleValue": "017",
+      "geoLevelDisplay": "643",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06"
+        },
+        {
+          "name": "place",
+          "exampleValue": "67000"
+        }
+      ]
+    },
+    {
+      "name": "voting district",
+      "exampleValue": "000001",
+      "geoLevelDisplay": "700",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "place/remainder (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "701",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        }
+      ]
+    },
+    {
+      "name": "consolidated city (or part)",
+      "exampleValue": "52004",
+      "geoLevelDisplay": "702",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "47"
+        },
+        {
+          "name": "county",
+          "exampleValue": "037"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "001950"
+        }
+      ]
+    },
+    {
+      "name": "american indian area/alaska native area/hawaiian home land (or part)",
+      "exampleValue": "9820",
+      "geoLevelDisplay": "703",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "031"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        }
+      ]
+    },
+    {
+      "name": "tribal subdivision/remainder (or part)",
+      "exampleValue": "640",
+      "geoLevelDisplay": "704",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "40"
+        },
+        {
+          "name": "county",
+          "exampleValue": "143"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000755"
+        },
+        {
+          "name": "american indian area/alaska native area/hawaiian home land (or part)",
+          "exampleValue": "5550"
+        }
+      ]
+    },
+    {
+      "name": "alaska native regional corporation (or part)",
+      "exampleValue": "20010",
+      "geoLevelDisplay": "705",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "02"
+        },
+        {
+          "name": "county",
+          "exampleValue": "090"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "02-375"
+        }
+      ]
+    },
+    {
+      "name": "school district (elementary) (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "706",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        }
+      ]
+    },
+    {
+      "name": "school district (secondary) (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "707",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        }
+      ]
+    },
+    {
+      "name": "school district (unified) (or part)",
+      "exampleValue": "00240",
+      "geoLevelDisplay": "708",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        }
+      ]
+    },
+    {
+      "name": "tract (or part)",
+      "exampleValue": "021000",
+      "geoLevelDisplay": "709",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        }
+      ]
+    },
+    {
+      "name": "county subdivision (or part)",
+      "exampleValue": "90171",
+      "geoLevelDisplay": "710",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        }
+      ]
+    },
+    {
+      "name": "subminor civil division (or part)",
+      "exampleValue": "51618",
+      "geoLevelDisplay": "715",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "county",
+          "exampleValue": "127"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "0002.5"
+        },
+        {
+          "name": "county subdivision (or part)",
+          "exampleValue": "34027"
+        }
+      ]
+    },
+    {
+      "name": "place/remainder (or part)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "720",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        },
+        {
+          "name": "county subdivision (or part)",
+          "exampleValue": "90171"
+        }
+      ]
+    },
+    {
+      "name": "tract (or part)",
+      "exampleValue": "021100",
+      "geoLevelDisplay": "730",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        },
+        {
+          "name": "county subdivision (or part)",
+          "exampleValue": "90171"
+        },
+        {
+          "name": "place/remainder (or part)",
+          "exampleValue": "99999"
+        }
+      ]
+    },
+    {
+      "name": "tract (or part)",
+      "exampleValue": "010500",
+      "geoLevelDisplay": "735",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "county",
+          "exampleValue": "127"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "0002.5"
+        },
+        {
+          "name": "county subdivision (or part)",
+          "exampleValue": "34027"
+        },
+        {
+          "name": "subminor civil division (or part)",
+          "exampleValue": "51618"
+        }
+      ]
+    },
+    {
+      "name": "block group (or part)",
+      "exampleValue": "1",
+      "geoLevelDisplay": "740",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "01"
+        },
+        {
+          "name": "county",
+          "exampleValue": "001"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "000001"
+        },
+        {
+          "name": "county subdivision (or part)",
+          "exampleValue": "90171"
+        },
+        {
+          "name": "place/remainder (or part)",
+          "exampleValue": "99999"
+        },
+        {
+          "name": "tract (or part)",
+          "exampleValue": "021100"
+        }
+      ]
+    },
+    {
+      "name": "block group (or part)",
+      "exampleValue": "2",
+      "geoLevelDisplay": "745",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "72"
+        },
+        {
+          "name": "county",
+          "exampleValue": "127"
+        },
+        {
+          "name": "voting district",
+          "exampleValue": "0002.5"
+        },
+        {
+          "name": "county subdivision (or part)",
+          "exampleValue": "34027"
+        },
+        {
+          "name": "subminor civil division (or part)",
+          "exampleValue": "51618"
+        },
+        {
+          "name": "tract (or part)",
+          "exampleValue": "010500"
+        }
+      ]
+    },
+    {
+      "name": "school district (elementary)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "950",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "school district (secondary)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "960",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "48",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    },
+    {
+      "name": "school district (unified)",
+      "exampleValue": "99999",
+      "geoLevelDisplay": "970",
+      "referenceDate": "2020-01-01",
+      "in": [
+        {
+          "name": "state",
+          "exampleValue": "06",
+          "isOptionalWithWCFor": true,
+          "wildcard": true
+        }
+      ]
+    }
+  ]
+}

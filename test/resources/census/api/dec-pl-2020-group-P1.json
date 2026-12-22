@@ -1,0 +1,1300 @@
+{
+  "variables": {
+    "P1_049NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_003NA": {
+      "label": "Annotation of  !!Total:!!Population of one race:!!White alone",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_026NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_037NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; American Indian and Alaska Native; Asian",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_014NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!White; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_009N": {
+      "label": " !!Total:!!Population of two or more races:",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_027NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; Black or African American; American Indian and Alaska Native",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_004NA": {
+      "label": "Annotation of  !!Total:!!Population of one race:!!Black or African American alone",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_008N": {
+      "label": " !!Total:!!Population of one race:!!Some Other Race alone",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_038NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_015NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!White; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_007N": {
+      "label": " !!Total:!!Population of one race:!!Native Hawaiian and Other Pacific Islander alone",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_019N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!Black or African American; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_001NA": {
+      "label": "Annotation of  !!Total:",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_047NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_024NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_018N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!Black or African American; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_006N": {
+      "label": " !!Total:!!Population of one race:!!Asian alone",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_058NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!Black or African American; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_012NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!White; American Indian and Alaska Native",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_035NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_029N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; Black or African American; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_005N": {
+      "label": " !!Total:!!Population of one race:!!American Indian and Alaska Native alone",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_017N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!Black or African American; Asian",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_002NA": {
+      "label": "Annotation of  !!Total:!!Population of one race:",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_048NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; American Indian and Alaska Native; Asian",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_025NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_016N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!Black or African American; American Indian and Alaska Native",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_028N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; Black or African American; Asian",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_004N": {
+      "label": " !!Total:!!Population of one race:!!Black or African American alone",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_036NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_059NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!Black or African American; American Indian and Alaska Native; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_013NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!White; Asian",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_027N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; Black or African American; American Indian and Alaska Native",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_039N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; American Indian and Alaska Native; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_003N": {
+      "label": " !!Total:!!Population of one race:!!White alone",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_015N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!White; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_007NA": {
+      "label": "Annotation of  !!Total:!!Population of one race:!!Native Hawaiian and Other Pacific Islander alone",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_071NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of six races:!!White; Black or African American; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_018NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!Black or African American; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_061NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!Black or African American; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_008NA": {
+      "label": "Annotation of  !!Total:!!Population of one race:!!Some Other Race alone",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_019NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!Black or African American; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_060NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!Black or African American; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_005NA": {
+      "label": "Annotation of  !!Total:!!Population of one race:!!American Indian and Alaska Native alone",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_028NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; Black or African American; Asian",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_039NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; American Indian and Alaska Native; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_016NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!Black or African American; American Indian and Alaska Native",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_029NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; Black or African American; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_006NA": {
+      "label": "Annotation of  !!Total:!!Population of one race:!!Asian alone",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_070NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of six races:",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_017NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!Black or African American; Asian",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "GEO_ID": {
+      "label": "Geography",
+      "concept": "OCCUPANCY STATUS;RACE;HISPANIC OR LATINO, AND NOT HISPANIC OR LATINO BY RACE;RACE FOR THE POPULATION 18 YEARS AND OVER;HISPANIC OR LATINO, AND NOT HISPANIC OR LATINO BY RACE FOR THE POPULATION 18 YEARS AND OVER;GROUP QUARTERS POPULATION BY MAJOR GROUP QUARTERS TYPE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_064NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of five races:!!White; Black or African American; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_041NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_054N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_066N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of five races:!!White; Black or African American; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_030N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; Black or African American; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_042N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_040N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_052NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_065N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of five races:!!White; Black or African American; American Indian and Alaska Native; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_041N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_053N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_051N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_042NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_065NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of five races:!!White; Black or African American; American Indian and Alaska Native; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_052N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_064N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of five races:!!White; Black or African American; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_050N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; American Indian and Alaska Native; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_062N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_053NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_030NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; Black or African American; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_063N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of five races:",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_061N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!Black or African American; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_062NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_009NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_060N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!Black or African American; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_050NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; American Indian and Alaska Native; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "NAME": {
+      "label": "Geographic Area Name",
+      "concept": "OCCUPANCY STATUS;RACE;HISPANIC OR LATINO, AND NOT HISPANIC OR LATINO BY RACE;RACE FOR THE POPULATION 18 YEARS AND OVER;HISPANIC OR LATINO, AND NOT HISPANIC OR LATINO BY RACE FOR THE POPULATION 18 YEARS AND OVER;GROUP QUARTERS POPULATION BY MAJOR GROUP QUARTERS TYPE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_071N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of six races:!!White; Black or African American; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_040NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_063NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of five races:",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_070N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of six races:",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_051NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_022NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!American Indian and Alaska Native; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_068NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of five races:!!White; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_045NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_038N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_014N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!White; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_026N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_002N": {
+      "label": " !!Total:!!Population of one race:",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_010NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_033NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; American Indian and Alaska Native; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_056NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_049N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_025N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_037N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!Black or African American; American Indian and Alaska Native; Asian",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_001N": {
+      "label": " !!Total:",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_013N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!White; Asian",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_023NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_069NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of five races:!!Black or African American; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_046NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_036N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_048N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; Black or African American; American Indian and Alaska Native; Asian",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_012N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!White; American Indian and Alaska Native",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_024N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_011NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!White; Black or African American",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_057NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_034NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_047N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_059N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!Black or African American; American Indian and Alaska Native; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_023N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_035N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_011N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!White; Black or African American",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_020NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!American Indian and Alaska Native; Asian",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_066NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of five races:!!White; Black or African American; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_043NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_058N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!Black or African American; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_034N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_046N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_010N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_022N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!American Indian and Alaska Native; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_031NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; American Indian and Alaska Native; Asian",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_054NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_069N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of five races:!!Black or African American; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_045N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_057N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_021N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_033N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; American Indian and Alaska Native; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_021NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of two races:!!American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_044NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!American Indian and Alaska Native; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_067NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of five races:!!White; Black or African American; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_056N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_068N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of five races:!!White; American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_032N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_044N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!American Indian and Alaska Native; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_020N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of two races:!!American Indian and Alaska Native; Asian",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_055NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of four races:!!White; American Indian and Alaska Native; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_032NA": {
+      "label": "Annotation of  !!Total:!!Population of two or more races:!!Population of three races:!!White; American Indian and Alaska Native; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "string",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_067N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of five races:!!White; Black or African American; Asian; Native Hawaiian and Other Pacific Islander; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_043N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!American Indian and Alaska Native; Asian; Native Hawaiian and Other Pacific Islander",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_055N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of four races:!!White; American Indian and Alaska Native; Asian; Some Other Race",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    },
+    "P1_031N": {
+      "label": " !!Total:!!Population of two or more races:!!Population of three races:!!White; American Indian and Alaska Native; Asian",
+      "concept": "RACE",
+      "predicateType": "int",
+      "group": "P1",
+      "limit": 0,
+      "predicateOnly": true,
+      "universe": "TOTAL_POP"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "P1_001N",
+  "label": " !!Total:",
+  "concept": "RACE",
+  "predicateType": "int",
+  "group": "P1",
+  "limit": 0,
+  "attributes": "P1_001NA"
+}
