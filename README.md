@@ -11,16 +11,90 @@ SPDX-License-Identifier: MIT
 
 Obtain US Census Bureau data from Clojure: the [Data API](https://www.census.gov/data/developers/data-sets.html) in full, the geography model the API publishes about itself, and the identifiers that join a row to a polygon somebody else owns.
 
-A request names a level and its parents as data, and the geography is validated against that dataset's own `geography.json` before anything is sent:
+Requires Java 21 or later, and a [Census API key](https://api.census.gov/data/key_signup.html) for data queries.
+
+## Install
+
+`deps.edn`:
+
+```clojure
+{:deps {com.dcj/us-census {:mvn/version "0.1.0"}}}
+```
+
+## Usage
+
+One client holds the key, the cache policy and the retry policy. The key comes from `:key`, else from `CENSUS_API_KEY`.
 
 ```clojure
 (require '[census.client :as client]
+         '[census.catalog :as cat]
+         '[census.variables :as v]
+         '[census.geography :as geo]
          '[census.data :as d])
 
-(def api  (client/client))                          ; :key, else CENSUS_API_KEY
-(def pl   #:census{:dataset "dec/pl"   :vintage 2020})
-(def acs5 #:census{:dataset "acs/acs5" :vintage 2023})
+(def api (client/client {:cache "/tmp/census"}))   ; unset is per-process, false is none
+```
 
+### Which dataset, and which vintage
+
+A dataset is a path and a vintage in one value, so a vintage cannot be forgotten. Vintages come from the catalog and never from arithmetic: `acs/acs1` has no 2020 at all, and the latest of one product is not the latest of another.
+
+```clojure
+(cat/vintages api "acs/acs1")
+;; => [2005 2006 ... 2019 2021 2022 2023 2024 2025]      ; no 2020
+
+(cat/latest api "acs/acs5")   ;; => 2024
+(cat/latest api "acs/acs1")   ;; => 2025
+
+(def acs5 #:census{:dataset "acs/acs5" :vintage 2023})
+(def pl   #:census{:dataset "dec/pl"   :vintage 2020})
+```
+
+A vintage is a label, not a period. An ACS five-year estimate labeled 2023 describes 2019 through 2023, and a decennial count is one day:
+
+```clojure
+(cat/period acs5)
+;; => #:census{:kind :interval :from #object[LocalDate "2019-01-01"] :to #object[LocalDate "2023-12-31"]}
+
+(cat/period pl)
+;; => #:census{:kind :instant :at #object[LocalDate "2020-04-01"]}
+```
+
+### Which variable
+
+Variables are grouped into tables. A group's description is what a table is about, and a variable's own definition carries its label, its concept and the attributes that name its margin of error.
+
+```clojure
+(map #(select-keys % ["name" "description"]) (v/groups api pl))
+;; => ({"name" "P1" "description" "RACE"}
+;;     {"name" "P2" "description" "HISPANIC OR LATINO, AND NOT HISPANIC OR LATINO BY RACE"} ...)
+
+(v/variable api acs5 "B19013_001E")
+;; => {"name" "B19013_001E"
+;;     "label" "Estimate!!Median household income in the past 12 months (in 2023 inflation-adjusted dollars)"
+;;     "concept" "Median Household Income in the Past 12 Months (in 2023 Inflation-Adjusted Dollars)"
+;;     "predicateType" "int" "group" "B19013" "limit" 0
+;;     "attributes" "B19013_001EA,B19013_001M,B19013_001MA"}
+
+(v/moe-sibling api acs5 "B19013_001E")   ;; => "B19013_001M"
+```
+
+### Which geography
+
+Each dataset publishes its own levels, with the parents each one requires and where a wildcard is allowed. The registry is keyed on the summary level.
+
+```clojure
+(select-keys (get (geo/levels api acs5) "140")
+             [:census/name :census/requires :census/wildcard :census/reference-date])
+;; => #:census{:name "tract" :requires ["state" "county"] :wildcard #{"county"}
+;;             :reference-date #object[LocalDate "2023-01-01"]}
+```
+
+### The query
+
+A request names a level and its parents as data. The geography is validated against that dataset's own `geography.json` before anything is sent.
+
+```clojure
 (d/rows api pl {:level :tract :within {:state "06" :county "087"}
                 :variables ["NAME" "P1_001N"]})
 ;; => [{"NAME" "Census Tract 1001, Santa Cruz County, California"
@@ -33,19 +107,61 @@ A request names a level and its parents as data, and the geography is validated 
 ;;      "B19013_001M" "1364" "state" "06" "county" "001" "GEOID" "06001"} ...]
 ```
 
-Rows come back as plain Clojure data, with the API's own column names and the strings it sent. Nothing is coerced: a sentinel such as `-666666666` is a String like any other value, and `census.coerce/numeric` parses the columns you name and leaves the sentinels alone.
+Rows are plain Clojure data, keyed by the API's own column names, holding the strings it sent. Nothing is coerced: a sentinel such as `-666666666` is a String like any other value, and `census.coerce/numeric` parses the columns you name while leaving the sentinels as they arrived. `:moe true` reads each margin's name off the variable's own `attributes`.
 
-`census.data/reducible` is the primitive the others are built over, so a query wider than the API's 50-variable cap, or deeper than one request, is reduced a chunk at a time:
+Where one level name covers several summary levels, the parents in `:within` decide between them. Where they fit none or more than one, the refusal names every candidate with its chain:
 
 ```clojure
-(transduce (comp (census.coerce/numeric ["P1_001N"])
+(d/rows api acs5 {:level :county
+                  :within {:metropolitan-statistical-area-micropolitan-statistical-area "41940"}
+                  :variables ["NAME"]})
+;; The level :county names more than one summary level in this dataset: 050 requires
+;; state; 313 requires metropolitan statistical area/micropolitan statistical area,
+;; state (or part); ... Pass :census/sumlevel to choose one.
+```
+
+### What came back
+
+`d/fetch` is the single request, and its map says what the rows describe:
+
+```clojure
+(d/fetch api acs5 {:level :county :within {:state "06"} :variables ["NAME" "B19013_001E"]})
+;; => #:census{:outcome  :rows
+;;             :columns  ["NAME" "B19013_001E" "state" "county" "GEOID"]
+;;             :rows     [["Alameda County, California" "126240" "06" "001" "06001"] ...]
+;;             :requests 1
+;;             :period   #:census{:kind :interval :from ... :to ...}
+;;             :level    #:census{:sumlevel "050" :name "county" :reference-date ...}
+;;             :uri      "https://api.census.gov/data/2023/acs/acs5?get=...&key=REDACTED"}
+```
+
+A geography the vintage does not carry answers `:no-rows`, which is a value rather than an empty vector:
+
+```clojure
+(:census/outcome (d/fetch api pl {:census/for "tract:010100"
+                                  :census/in  "state:06 county:075"
+                                  :variables  ["NAME"]}))
+;; => :no-rows
+```
+
+`d/rows` throws on that outcome, carrying the plan; `{:on-absent :nil}` returns `nil` instead. `:census/for`, `:census/in` and `:census/ucgid` pass through untouched, for anything the geography model does not cover.
+
+### Wider or deeper than one request
+
+`census.data/reducible` is the primitive the other two are built over, so a query past the API's 50-variable cap, or over a geography too wide for one request, is reduced a chunk at a time:
+
+```clojure
+(require '[census.coerce :as coerce])
+
+(transduce (comp (coerce/numeric ["P1_001N"])
                  (map #(get % "P1_001N")))
            + 0
            (d/reducible api pl {:level :tract :within {:state "06"}
                                 :variables ["P1_001N"]}))
+;; => 39538223
 ```
 
-`:moe true` reads each estimate's margin off the variable's own `attributes`, so no name is assembled by appending a letter. `:census/for`, `:census/in` and `:census/ucgid` pass through untouched for anything the geography model does not cover.
+Each row carries `datafy` and `nav` as metadata, so a component column navigates to its level entry, a variable column to its definition, and `GEOID` to its parsed components. A caller who never navigates fetches nothing extra.
 
 ## What is in it
 
@@ -62,11 +178,7 @@ Rows come back as plain Clojure data, with the API's own column names and the st
 
 [doc/design.md](doc/design.md) is the specification, and [doc/sentinels.md](doc/sentinels.md) records the in-band non-values with the date they were observed.
 
-## Requires
-
-Java 21 or later, tested on 21 and 25.
-
-A [Census API key](https://api.census.gov/data/key_signup.html) for data queries, supplied to `census.client/client` or read from `CENSUS_API_KEY`. Metadata and geography validation need none, so a request is refused locally before it is sent.
+Metadata and geography validation need no key, so the whole discovery surface above works before a credential exists, and a data query with no key is refused locally.
 
 ## License
 
