@@ -33,6 +33,4 @@
 
            :test {:extra-paths ["test" "test/resources"]
                   :extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}}
-                  :main-opts ["-m" "kaocha.runner" "--config-file" "tests.edn"]}}
-
- :mvn/repos {"acn-releases" {:url "https://repo.deps.co/aircraft-noise/releases"}}}
+                  :main-opts ["-m" "kaocha.runner" "--config-file" "tests.edn"]}}}
