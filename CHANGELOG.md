@@ -9,6 +9,12 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
+## [0.1.1] - 2026-12-21
+
+### Fixed
+
+- **The published pom names `clojars` alone.** `deps.edn` carried an `:mvn/repos` entry for a private repository that nothing in this project resolves from, and `tools.build` copies that key into the generated pom, so 0.1.0 shipped pointing consumers at it.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
@@ -24,4 +30,5 @@ Where an entry states a figure about the Census API or its metadata it carries t
 - **[doc/design.md](doc/design.md), the specification this is built from**, with every claim about the live API re-measured on 2026-12-21 and the corrections recorded in it.
 - **[doc/sentinels.md](doc/sentinels.md)**, the in-band non-values with the date each was observed.
 
+[0.1.1]: https://github.com/dcj/us-census/releases/tag/v0.1.1
 [0.1.0]: https://github.com/dcj/us-census/releases/tag/v0.1.0
