@@ -415,7 +415,7 @@ Ordered, as beads issues under one epic. Items 1 through 7 are 0.1.0; each later
 
 16. `com.dcj/us-census-geo`, its own repository, when the geospatial library exists and is published. Parses what `census.geometry` returns, conforms it to `Featurelike`, joins rows to features. Depends on both and is depended on by neither.
 
-17. geo-grid conversion, last and separate. A dependency swap, not a refactor: there is nothing to port from its 70-line census namespace, and the swap removes clj-http and the five `com.dcj.util` SNAPSHOT pins from that path.
+Converting geo-grid is not on this plan. It is a change to geo-grid, tracked in geo-grid's own issue database, where the issue that asked for this library already said geo-grid becomes its first consumer rather than its source. What this library owes that conversion is the thing it now is: a released artifact whose closure carries no SNAPSHOT and whose client does not follow a redirect.
 
 # Re-measured on implementation, 2026-12-21
 
