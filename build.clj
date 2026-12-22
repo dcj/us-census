@@ -13,7 +13,7 @@
            [javax.xml.parsers DocumentBuilderFactory]))
 
 (def lib 'com.dcj/us-census)
-(def version "0.3.0-SNAPSHOT")
+(def version "0.2.1")
 (def class-dir "target/classes")
 (def ^:private description "Obtain US Census Bureau data from Clojure: the Data API, its geography model, and the identifiers that join a row to a polygon")
 (def ^:private url "https://github.com/dcj/us-census")
