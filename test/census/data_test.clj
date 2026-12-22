@@ -335,6 +335,211 @@
       (is (= (into #{"state" "county" "GEOID"} wide-variables) (set (keys (first stitched))))))))
 
 ;; ---------------------------------------------------------------------------
+;; Splitting a deep geography
+
+(def ^:private split-state "06")
+
+(def ^:private split-counties ["001" "003" "005"])
+
+(def ^:private split-position
+  "Where each county falls in the order the enumeration serves them."
+  (into {} (map-indexed (fn [i c] [c i])) split-counties))
+
+(def ^:private split-tracts ["000100" "000200"])
+
+(def ^:private enumeration-requests
+  "The one request listing the counties, sent before any tract request."
+  1)
+
+(def ^:private split-request
+  {:level     :tract
+   :within    {:state split-state}
+   :variables ["NAME" "P1_001N"]
+   :chunk-by  :county})
+
+(defn- enumeration-body
+  []
+  (json/write-str
+   (into [["NAME" "state" "county"]]
+         (map (fn [c] [(str "County " c) split-state c]))
+         split-counties)))
+
+(defn- split-body
+  "One county's tracts over whatever get list arrived, each value naming its own
+  variable and its own tract, so a recombination by position cannot pass."
+  [gets county reverse?]
+  (json/write-str
+   (into [(into (vec gets) ["state" "county" "tract"])]
+         (map (fn [tract]
+                (into (mapv #(str % "-" split-state county tract) gets)
+                      [split-state county tract])))
+         (cond-> split-tracts reverse? rseq))))
+
+(defn- county-of
+  "Returns the county code an `in` predicate pins."
+  [in-pred]
+  (second (re-find #"county:(\S+)" (str in-pred))))
+
+(defn- split-fetcher
+  "Returns [log fetcher] over one state whose counties each serve their own
+  tracts: a county request enumerates them, and a tract request answers one
+  county's rows over whatever get list arrived. Every variable chunk after a
+  county's first serves its rows reversed, so a stitch by position cannot pass.
+  `absent` names the counties that answer 204. The log carries one entry per data
+  request, in the order they were sent."
+  ([] (split-fetcher #{}))
+  ([absent]
+   (let [log    (atom [])
+         chunks (atom {})]
+     [log
+      (helper/fetcher
+       (fn [{:census/keys [path query]}]
+         (if (str/ends-with? path "geography.json")
+           (ok-fixture "dec-pl-2020-geography.json")
+           (let [gets (str/split (get query "get") #",")
+                 in   (get query "in")]
+             (swap! log conj {:for (get query "for") :in in :get gets})
+             (if (= "county:*" (get query "for"))
+               (ok (enumeration-body))
+               (let [county (county-of in)]
+                 (if (contains? absent county)
+                   no-rows
+                   (let [n (get (swap! chunks update county (fnil inc 0)) county)]
+                     (ok (split-body gets county (< 1 n)))))))))))])))
+
+(defn- refusing-fetcher
+  "A fetcher that fails the test if any request at all reaches it."
+  []
+  (helper/fetcher (fn [request]
+                    (throw (ex-info "a request was sent for a query that is refused locally"
+                                    #:census{:kind :sent :path (:census/path request)})))))
+
+(deftest reducible-hands-a-chunk-over-before-the-rest-of-the-query-is-sent
+  (let [[log f]  (split-fetcher)
+        at-first (volatile! nil)
+        counted  (reduce (fn [n row]
+                           (when-not @at-first
+                             (vreset! at-first {:sent (count @log) :county (get row "county")}))
+                           (inc n))
+                         0
+                         (data/reducible f pl split-request))]
+    (is (= (* (count split-counties) (count split-tracts)) counted))
+    (is (= (+ enumeration-requests (count split-counties)) (count @log))
+        "the enumeration and one request per county")
+    (testing "the step function saw a row before the whole query had been sent"
+      (is (= (first split-counties) (:county @at-first)))
+      (is (= (inc enumeration-requests) (:sent @at-first)))
+      (is (< (:sent @at-first) (count @log))))))
+
+(deftest one-geography-chunk-is-held-at-a-time
+  (let [[log f] (split-fetcher)
+        seen    (atom [])]
+    (reduce (fn [_ row] (swap! seen conj [(get row "county") (count @log)]) nil)
+            nil
+            (data/reducible f pl split-request))
+    (is (= (* (count split-counties) (count split-tracts)) (count @seen)))
+    (testing "a row arrives with its own county's request the last one sent, so no later county's
+             rows have been built"
+      (doseq [[county sent] @seen]
+        (is (= (+ enumeration-requests (inc (split-position county))) sent)
+            (str "a row of county " county))))))
+
+(deftest a-geography-chunk-s-variable-chunks-are-all-sent-before-its-first-row
+  (let [variables (mapv #(format "V%03d" %) (range 1 52))
+        [log f]   (split-fetcher)
+        at-first  (volatile! nil)
+        rows      (into [] (map (fn [row]
+                                  (when-not @at-first (vreset! at-first (count @log)))
+                                  row))
+                        (data/reducible f pl (assoc split-request :variables variables)))]
+    (testing "a straddling get list is two requests per county, both sent before that county's rows"
+      (is (= (+ enumeration-requests (* 2 (count split-counties))) (count @log)))
+      (is (= (+ enumeration-requests 2) @at-first)))
+    (testing "every variable follows its own geography across the stitch"
+      (is (= (* (count split-counties) (count split-tracts)) (count rows)))
+      (doseq [row rows
+              v   variables]
+        (is (= (str v "-" (get row "GEOID")) (get row v)))))))
+
+(deftest a-chunk-answering-204-contributes-no-rows-and-stops-nothing
+  (let [absent  (first split-counties)
+        [log f] (split-fetcher #{absent})
+        rows    (data/rows f pl split-request)]
+    (is (= (+ enumeration-requests (count split-counties)) (count @log))
+        "every county was still asked")
+    (is (= (set (rest split-counties)) (set (map #(get % "county") rows))))
+    (is (= (* (dec (count split-counties)) (count split-tracts)) (count rows)))))
+
+(deftest every-chunk-answering-204-is-the-no-rows-outcome
+  (let [[_ f] (split-fetcher (set split-counties))
+        e     (is (thrown? ExceptionInfo (data/rows f pl split-request)))]
+    (is (= :no-rows (:census/kind (ex-data e))))
+    (is (= "tract:*" (-> (ex-data e) :census/plan :census/for))))
+  (let [[log f] (split-fetcher (set split-counties))]
+    (is (nil? (data/rows f pl (assoc split-request :on-absent :nil))))
+    (is (= (+ enumeration-requests (count split-counties)) (count @log)))))
+
+(deftest the-request-count-is-what-was-sent
+  (testing "fetch counts the variable chunks of its one geography"
+    (let [[log f] (split-fetcher)
+          r (data/fetch f pl {:level     :tract
+                              :within    {:state split-state :county (first split-counties)}
+                              :variables ["NAME" "P1_001N"]})]
+      (is (= 1 (count @log)))
+      (is (= (count @log) (:census/requests r)))))
+  (testing "a split execution counts the enumeration with the chunks"
+    (let [[log f] (split-fetcher (set split-counties))
+          e (is (thrown? ExceptionInfo (data/rows f pl split-request)))]
+      (is (= (+ enumeration-requests (count split-counties)) (count @log)))
+      (is (= (count @log) (:census/requests (ex-data e)))))))
+
+(deftest chunk-by-refuses-what-this-library-cannot-split
+  (testing "a parent outside the level's requires chain, before a data request"
+    (let [[log f] (split-fetcher)
+          e (is (thrown? ExceptionInfo (data/rows f pl (assoc split-request :chunk-by :place))))]
+      (is (= :data (:census/kind (ex-data e))))
+      (is (str/includes? (ex-message e) ":chunk-by :place"))
+      (is (str/includes? (ex-message e) "\"state\", \"county\""))
+      (is (empty? @log))))
+  (testing "a parent :within already pins, before anything is sent"
+    (let [e (is (thrown? ExceptionInfo
+                         (data/rows (refusing-fetcher) pl
+                                    (assoc split-request
+                                           :within {:state split-state :county "001"}))))]
+      (is (= :data (:census/kind (ex-data e))))
+      (is (str/includes? (ex-message e) "already pinned to \"001\""))))
+  (testing "a parent named as the wildcard is every one of them, so it splits"
+    (let [[log f] (split-fetcher)
+          rows    (data/rows f pl (assoc split-request
+                                         :within {:state split-state :county "*"}))]
+      (is (seq rows))
+      (is (= (set (map #(get % "county") (data/rows (second (split-fetcher)) pl split-request)))
+             (set (map #(get % "county") rows)))
+          "the wildcard split covers the same counties the unpinned split does")
+      (is (< 1 (count @log)) "and it is more than one request")))
+  (testing "a verbatim for predicate, whose hierarchy this library does not know"
+    (let [e (is (thrown? ExceptionInfo
+                         (data/rows (refusing-fetcher) pl
+                                    {:census/for "tract:*" :census/in "state:06"
+                                     :variables  ["NAME"]  :chunk-by  :county})))]
+      (is (= :data (:census/kind (ex-data e))))
+      (is (str/includes? (ex-message e) ":census/for"))))
+  (testing "a ucgid request, for the same reason"
+    (let [e (is (thrown? ExceptionInfo
+                         (data/rows (refusing-fetcher) pl
+                                    {:census/ucgid "0500000US06087"
+                                     :variables    ["NAME"] :chunk-by :county})))]
+      (is (= :data (:census/kind (ex-data e))))
+      (is (str/includes? (ex-message e) ":census/ucgid")))))
+
+(deftest fetch-refuses-chunk-by-and-names-the-calls-that-take-it
+  (let [e (is (thrown? ExceptionInfo
+                       (data/fetch (refusing-fetcher) pl (assoc tract-request :chunk-by :county))))]
+    (is (= :data (:census/kind (ex-data e))))
+    (is (str/includes? (ex-message e) "census.data/reducible"))
+    (is (str/includes? (ex-message e) "census.data/rows"))))
+
+;; ---------------------------------------------------------------------------
 ;; The margin of error expansion
 
 (def ^:private moe-stubs
@@ -451,4 +656,15 @@
       (is (= "06" (get row "state")))
       (is (= (str (get row "state") (get row "county")) (get row "GEOID")))
       (is (= "050" (:census/sumlevel (datafy/nav row "county" (get row "county"))))))
+    (is true "CENSUS_LIVE_TESTS is unset or no key is held")))
+
+(deftest ^:live a-split-query-returns-what-the-unsplit-query-returns
+  (if-let [c (helper/live-client)]
+    (let [request {:level :tract :within {:state "10"} :variables ["NAME" "P1_001N"]}
+          whole   (data/rows c pl request)
+          split   (data/rows c pl (assoc request :chunk-by :county))]
+      (is (< 1 (count whole)))
+      (is (= (count whole) (count split)))
+      (is (= (into {} (map (juxt #(get % "GEOID") #(get % "P1_001N"))) whole)
+             (into {} (map (juxt #(get % "GEOID") #(get % "P1_001N"))) split))))
     (is true "CENSUS_LIVE_TESTS is unset or no key is held")))

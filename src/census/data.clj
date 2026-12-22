@@ -15,6 +15,10 @@
   against it, so the chunk size is flat."
   50)
 
+(def ^:private wildcard
+  "The value a request gives a parent to mean every one of them."
+  "*")
+
 (def ^:private geoid-column "GEOID")
 
 (def ^:private ucgid-column "ucgid")
@@ -316,57 +320,186 @@
                 `protocols/nav    nav}))
 
 ;; ---------------------------------------------------------------------------
+;; The geography chunks
+
+(def ^:private enumeration-variable
+  "The get list of the request that enumerates a parent level's values. Those
+  values are read off the component column the server adds and not off this one,
+  so one item is enough."
+  "NAME")
+
+(defn- refuse!
+  [message info]
+  (throw (ex-info message (merge #:census{:kind :data} info))))
+
+(defn- level-keyword
+  "Returns the registry's own keyword for a level keyword as a caller writes it,
+  by the rule :level is read under: :block_group and :block-group both give
+  :block-group."
+  [k]
+  (schema/level-key (str/replace (name k) "_" "-")))
+
+(defn- refuse-unsplittable!
+  "Refuses the two :chunk-by requests that need no document to decide, and so
+  before anything is sent: one addressed verbatim, where the library holds the
+  API's own words and knows no hierarchy behind them, and one whose :within pins
+  that parent to a single code."
+  [request]
+  (when-let [chunk-by (:chunk-by request)]
+    (when (or (:census/for request) (:census/ucgid request))
+      (refuse! (str ":chunk-by " chunk-by " splits a level into its parents, and a :census/for or"
+                    " :census/ucgid request names its geography in the API's own words, whose"
+                    " hierarchy this library does not know.")
+               #:census{:chunk-by chunk-by :request request}))
+    (let [k (level-keyword chunk-by)
+          v (get (:within request) k)]
+      (when (and (some? v) (not= wildcard v))
+        (refuse! (str ":chunk-by " chunk-by " is already pinned to " (pr-str v)
+                      " under :within, which is one chunk. A parent named as " (pr-str wildcard)
+                      " is every one of them, and splits.")
+                 #:census{:chunk-by chunk-by :request request})))))
+
+(defn- chunk-by-name
+  "Returns the API's own name of the parent level :chunk-by addresses, or nil
+  where the request names none. Refuses a parent outside the target level's
+  requires chain, which is the chain the enumeration reads a value from."
+  [request plan]
+  (when-let [chunk-by (:chunk-by request)]
+    (let [requires (vec (butlast (:census/components plan)))
+          k        (level-keyword chunk-by)]
+      (if-let [nm (first (filter #(= k (schema/level-key %)) requires))]
+        nm
+        (refuse! (str ":chunk-by " chunk-by " is not a parent of '"
+                      (:census/name (:census/level plan)) "', which requires "
+                      (if (seq requires) (str/join ", " (map pr-str requires)) "no parent") ".")
+                 #:census{:chunk-by chunk-by :requires requires})))))
+
+(defn- enumerate
+  "Returns {:values :uri} for one parent level, by querying that level under the
+  parents above it in the target's own chain and reading the component column it
+  carries for itself. One request, and it is counted."
+  [{:keys [fetcher reg path request plan]} nm sent]
+  (let [above  (into #{} (comp (take-while #(not= nm %)) (map schema/level-key))
+                     (:census/components plan))
+        within (not-empty (select-keys (:within request) above))
+        plan   (geography/plan reg (cond-> {:level (schema/level-key nm)}
+                                     within                      (assoc :within within)
+                                     (some? (:validate request)) (assoc :validate (:validate request))))
+        column (peek (:census/components plan))
+        _      (vswap! sent inc)
+        chunk  (fetch-chunk fetcher path plan [enumeration-variable] false)]
+    (if (= :no-rows (:outcome chunk))
+      {:values [] :uri (:uri chunk)}
+      (let [i (get (into {} (map-indexed (fn [i c] [c i])) (:columns chunk)) column)]
+        (when-not i
+          (refuse! (str "The request enumerating '" column "' came back without that column: "
+                        (pr-str (:columns chunk)) ".")
+                   #:census{:chunk-by (:chunk-by request) :columns (:columns chunk)}))
+        {:values (into [] (comp (map #(nth % i nil)) (remove nil?) (distinct)) (:rows chunk))
+         :uri    (:uri chunk)}))))
+
+(defn- geography-plans
+  "Returns {:plans :uri}: one plan per geography chunk, and the URI of the
+  enumeration where there was one. A request naming no :chunk-by is its own
+  single plan and sends nothing here."
+  [{:keys [reg request plan] :as prepared} sent]
+  (if-let [nm (chunk-by-name request plan)]
+    (let [k (schema/level-key nm)
+          {:keys [values uri]} (enumerate prepared nm sent)]
+      {:plans (mapv (fn [v] (geography/plan reg (assoc-in request [:within k] v))) values)
+       :uri   uri})
+    {:plans [plan]}))
+
+;; ---------------------------------------------------------------------------
 ;; The one execution path
 
-(defn- absent!
-  [result request]
-  (throw (ex-info (str "The API answered 204 with no rows for " (:census/uri result)
-                       ". A geography absent from this vintage answers the same way."
-                       " Pass {:on-absent :nil} to take nil instead.")
-                  #:census{:kind    :no-rows
-                           :uri     (:census/uri result)
-                           :plan    (:census/plan result)
-                           :request request})))
-
-(defn- execute
-  "Returns one request's outcome: the chunks sent, stitched, with the derived
-  GEOID column and the context a row's nav closes over. The chunking lives here
-  and nowhere else."
+(defn- prepare
+  "Returns what one execution needs before its first data request: the validated
+  request, the registry, the base plan, the dataset's path, the get list and
+  whether a label row was asked for. Everything it reads is metadata, which needs
+  no key."
   [fetcher dataset request]
   (let [request   (schema/validate schema/Request request #:census{:kind :data})
+        _         (refuse-unsplittable! request)
         verbatim? (boolean (or (:census/for request) (:census/ucgid request)))
-        reg       (when-not verbatim? (geography/levels fetcher dataset))
-        plan      (geography/plan reg request)
-        path      (catalog/dataset-path dataset)
-        gets      (get-list fetcher dataset request)
-        descr?    (boolean (:descriptive request))
-        fetched   (reduce (fn [acc chunk-gets]
-                            (let [r (fetch-chunk fetcher path plan chunk-gets descr?)]
-                              (cond-> (conj acc r)
-                                (= :no-rows (:outcome r)) reduced)))
-                          []
-                          (partition-all max-variables gets))
-        level     (:census/level plan)
-        base      #:census{:requests (count fetched)
-                           :uri      (:uri (first fetched))
-                           :plan     plan
-                           :level    level
-                           :vintage  (:census/vintage dataset)
-                           :period   (catalog/period dataset)}
-        context   {:fetcher    fetcher
-                   :dataset    dataset
-                   :reg        reg
-                   :components (:census/components plan)
-                   :level      level}]
+        reg       (when-not verbatim? (geography/levels fetcher dataset))]
+    {:fetcher      fetcher
+     :dataset      dataset
+     :request      request
+     :reg          reg
+     :plan         (geography/plan reg request)
+     :path         (catalog/dataset-path dataset)
+     :gets         (get-list fetcher dataset request)
+     :descriptive? (boolean (:descriptive request))}))
+
+(defn- context
+  "Returns what a row's nav and a response's nav close over. Every geography
+  chunk of one execution addresses the same level, so one context serves them
+  all."
+  [{:keys [fetcher dataset reg plan]}]
+  {:fetcher    fetcher
+   :dataset    dataset
+   :reg        reg
+   :components (:census/components plan)
+   :level      (:census/level plan)})
+
+(defn- fetch-geography
+  "Returns one geography chunk as {:outcome :columns :labels :rows :uri}: its
+  variable chunks sent, stitched, carrying the derived GEOID column. Every
+  variable chunk of one geography is sent before a row of it exists, because a
+  straddling get list carries the first variables in one chunk and the rest in
+  another and the stitch joins them on the columns the server added."
+  [{:keys [fetcher path gets descriptive?]} plan sent]
+  (let [fetched (reduce (fn [acc chunk-gets]
+                          (vswap! sent inc)
+                          (let [r (fetch-chunk fetcher path plan chunk-gets descriptive?)]
+                            (cond-> (conj acc r)
+                              (= :no-rows (:outcome r)) reduced)))
+                        []
+                        (partition-all max-variables gets))
+        uri     (:uri (first fetched))]
     (if (some #(= :no-rows (:outcome %)) fetched)
+      {:outcome :no-rows :uri uri}
+      (assoc (-> (stitch fetched) (with-geoid plan)) :outcome :rows :uri uri))))
+
+(defn- absent!
+  [uri plan request sent]
+  (throw (ex-info (str "The API answered 204 with no rows for " uri
+                       ". A geography absent from this vintage answers the same way."
+                       " Pass {:on-absent :nil} to take nil instead.")
+                  #:census{:kind     :no-rows
+                           :uri      uri
+                           :plan     plan
+                           :requests sent
+                           :request  request})))
+
+(defn- execute
+  "Returns the response map `fetch` returns: one geography's variable chunks
+  sent, stitched, with the derived GEOID column and the context a nav closes
+  over."
+  [fetcher dataset request]
+  (when (:chunk-by request)
+    (refuse! (str "fetch sends one geography and holds its whole result, so it takes no :chunk-by."
+                  " census.data/reducible and census.data/rows split a deep geography into one"
+                  " request per parent.")
+             #:census{:chunk-by (:chunk-by request) :request request}))
+  (let [{:keys [plan] :as prepared} (prepare fetcher dataset request)
+        sent  (volatile! 0)
+        chunk (fetch-geography prepared plan sent)
+        base  #:census{:requests @sent
+                       :uri      (:uri chunk)
+                       :plan     plan
+                       :level    (:census/level plan)
+                       :vintage  (:census/vintage dataset)
+                       :period   (catalog/period dataset)}]
+    (if (= :no-rows (:outcome chunk))
       (assoc base :census/outcome :no-rows :census/columns nil :census/rows nil :census/labels nil)
-      (let [{:keys [columns labels rows]} (-> (stitch fetched) (with-geoid plan))]
-        (assoc base
-               :census/outcome :rows
-               :census/columns columns
-               :census/labels  labels
-               :census/rows    rows
-               :census/context context)))))
+      (assoc base
+             :census/outcome :rows
+             :census/columns (:columns chunk)
+             :census/labels  (:labels chunk)
+             :census/rows    (:rows chunk)
+             :census/context (context prepared)))))
 
 (defn- response
   "Returns the public response map: the execution's own keys, less the nav
@@ -378,30 +511,69 @@
 ;; ---------------------------------------------------------------------------
 ;; The three public calls
 
+(defn- reduce-rows
+  "Reduces f over one geography chunk's rows, returning the accumulator or the
+  `reduced` carrying it, so a step function that asks to stop stops the chunks
+  that have not been sent."
+  [f init rows]
+  (reduce (fn [acc row]
+            (let [acc (f acc row)]
+              (if (reduced? acc) (reduced acc) acc)))
+          init
+          rows))
+
 (defn- reducible*
   [fetcher dataset request outcome!]
   (reify IReduceInit
     (reduce [_ f init]
-      (let [result (execute fetcher dataset request)]
-        (when outcome! (outcome! (:census/outcome result)))
-        (if (= :no-rows (:census/outcome result))
-          (if (= :nil (:on-absent request :throw))
-            init
-            (absent! result request))
-          (let [build (row-builder request (:census/columns result))
-                nav   (navigator (:census/context result))]
-            (reduce f init (map #(navigable (build %) nav) (:census/rows result)))))))))
+      (let [{:keys [request plan] :as prepared} (prepare fetcher dataset request)
+            sent                (volatile! 0)
+            {:keys [plans uri]} (geography-plans prepared sent)
+            nav                 (navigator (context prepared))]
+        (loop [plans (seq plans) acc init rows? false seen uri]
+          (if plans
+            (let [chunk (fetch-geography prepared (first plans) sent)
+                  seen  (or seen (:uri chunk))]
+              (if (= :no-rows (:outcome chunk))
+                (recur (next plans) acc rows? seen)
+                (let [build (row-builder request (:columns chunk))
+                      acc   (reduce-rows f acc (map #(navigable (build %) nav) (:rows chunk)))]
+                  (if (reduced? acc)
+                    (do (when outcome! (outcome! :rows))
+                        @acc)
+                    (recur (next plans) acc true seen)))))
+            (if rows?
+              (do (when outcome! (outcome! :rows))
+                  acc)
+              (do (when outcome! (outcome! :no-rows))
+                  (if (= :nil (:on-absent request :throw))
+                    acc
+                    (absent! seen plan request @sent))))))))))
 
 (defn reducible
   "Returns an `IReduceInit` over one request's rows as maps, which is the
-  primitive the other two calls are built on: the chunking and the stitch happen
-  once, here. Nothing is sent until it is reduced.
+  primitive the other two calls are built on. Nothing is sent until it is
+  reduced, and a geography chunk's rows reach the step function as that chunk
+  arrives, so one chunk is held at a time and a fold over a deep geography never
+  holds the result.
 
   A row is keyed by the API's own column names as Strings, or as :builder-fn
   says, and carries datafy and nav in its metadata, where nav fetches on the
-  call and not before. Throws where the API answered 204, which is what a geography
-  absent from the requested vintage and a genuinely empty result both answer;
-  {:on-absent :nil} reduces over no rows instead. The two-argument arity uses one
+  call and not before.
+
+  :chunk-by names a parent level in the target level's requires chain, which
+  splits the query into one request per value of that parent: {:level :tract
+  :within {:state \"06\"} :chunk-by :county} enumerates the counties of state 06
+  and sends one tract request for each. The parent's values are enumerated by
+  querying that level under the same :within. A parent outside the requires
+  chain, a parent :within already pins, and :chunk-by on a verbatim :census/for
+  or :census/ucgid request are each refused before a data request is sent.
+  Nothing splits a query that does not ask to be split.
+
+  A chunk the API answered 204 for contributes no rows and stops nothing.
+  Throws where every chunk answered 204, which is what a geography absent from
+  the requested vintage and a genuinely empty result both answer; {:on-absent
+  :nil} reduces over no rows instead. The two-argument arity uses one
   process-wide client."
   ([dataset request] (reducible @default-fetcher dataset request))
   ([fetcher dataset request] (reducible* fetcher dataset request nil)))
@@ -410,9 +582,14 @@
   "Returns one request's response as a map: #:census{:outcome :columns :rows
   :labels :requests :uri :plan :level :vintage :period}, where :census/columns is
   an ordered vector in which a column the API served twice is a column twice,
-  :census/rows are the API's own vectors of Strings and nils, and :census/labels
-  is the label row descriptive=true adds. The map carries datafy and nav in its
-  metadata.
+  :census/rows are the API's own vectors of Strings and nils, :census/labels
+  is the label row descriptive=true adds, and :census/requests is the number of
+  data requests sent. The map carries datafy and nav in its metadata.
+
+  One geography, so one `for` predicate: a request carrying :chunk-by is refused
+  and named to `reducible` and `rows`, which issue a request per parent and hold
+  one chunk at a time. A wide get list is still several requests here, stitched
+  on the columns the server added.
 
   Answers 204 as #:census{:outcome :no-rows} with no columns and no rows, which
   is what a geography absent from the requested vintage and a genuinely empty
@@ -424,11 +601,12 @@
 (defn rows
   "Returns one request's rows as a realized vector of maps, each keyed by the
   API's own column names as Strings, or as :builder-fn says, and each carrying
-  datafy and nav in its metadata.
+  datafy and nav in its metadata. It is `into []` over `reducible` and takes
+  everything that call takes, :chunk-by included.
 
-  Throws where the API answered 204, carrying the geography plan under
-  :census/plan in `ex-data`, because a caller who reached for this has already
-  decided absence is a bug; {:on-absent :nil} returns nil instead. The
+  Throws where the API answered 204 for every chunk, carrying the geography plan
+  under :census/plan in `ex-data`, because a caller who reached for this has
+  already decided absence is a bug; {:on-absent :nil} returns nil instead. The
   two-argument arity uses one process-wide client."
   ([dataset request] (rows @default-fetcher dataset request))
   ([fetcher dataset request]

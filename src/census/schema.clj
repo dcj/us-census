@@ -56,6 +56,7 @@
     [:variables [:sequential NonEmptyString]]
     [:level {:optional true} :keyword]
     [:within {:optional true} [:map-of :keyword NonEmptyString]]
+    [:chunk-by {:optional true} :keyword]
     [:moe {:optional true} :boolean]
     [:validate {:optional true} :boolean]
     [:descriptive {:optional true} :boolean]
