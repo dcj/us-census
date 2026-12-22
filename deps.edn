@@ -1,0 +1,38 @@
+{:paths ["src" "resources"]
+ :deps {org.clojure/clojure    {:mvn/version "1.12.8"}
+        ;; hato wraps java.net.http.HttpClient and its own pom carries every
+        ;; dependency at scope test, so it adds one artifact and nothing else.
+        hato/hato              {:mvn/version "1.0.0"}
+        ;; The body is taken :as :string and parsed here, not through hato's
+        ;; :as :json, which resolves cheshire by name and would put Jackson in
+        ;; every consumer's classpath. The API's errors are text/plain, so the
+        ;; status and content type are read before a parser sees anything.
+        org.clojure/data.json  {:mvn/version "2.5.2"}
+        ;; The per-level :within schema is compiled from geography.json at
+        ;; runtime, which is what a schema-as-data library is for.
+        metosin/malli          {:mvn/version "0.20.4"}}
+
+ :aliases {:dev {:extra-paths ["dev"]}
+
+           :build {:deps {io.github.clojure/tools.build
+                          {:git/tag "v0.10.10" :git/sha "deedd62"}
+                          slipset/deps-deploy {:mvn/version "0.2.5"}
+                          com.dcj/codox-md {:mvn/version "0.4.0"}
+                          com.dcj/build-provenance {:mvn/version "0.2.0"}}
+                   :ns-default build}
+
+           ;; No --port: nREPL takes a free one and writes it to .nrepl-port,
+           ;; which is what CIDER and the clojure-mcp tools read.
+           :nrepl {:extra-paths ["dev" "test"]
+                   :extra-deps {nrepl/nrepl {:mvn/version "1.6.0"}
+                                cider/cider-nrepl {:mvn/version "0.50.3"}
+                                com.dcj/clj-doc-browse {:mvn/version "0.1.0"}}
+                   :jvm-opts ["-Djdk.attach.allowAttachSelf"]
+                   :main-opts ["-m" "nrepl.cmdline"
+                               "--middleware" "[cider.nrepl/cider-middleware]"]}
+
+           :test {:extra-paths ["test" "test/resources"]
+                  :extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}}
+                  :main-opts ["-m" "kaocha.runner" "--config-file" "tests.edn"]}}
+
+ :mvn/repos {"acn-releases" {:url "https://repo.deps.co/aircraft-noise/releases"}}}

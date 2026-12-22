@@ -1,0 +1,368 @@
+# com.dcj/us-census, a design
+
+A specification for a general-purpose Clojure library for obtaining US Census data, written 2026-12-21. Every figure and every claim about the API carries the date it was measured, because none of these documents has a published schema and all of them change.
+
+Nothing here is implemented yet. The work is tracked as an epic in this repository's issue database.
+
+A Clojure library for obtaining US Census Bureau data: the Data API in full, the geography model the API publishes about itself, and the identifiers that join a row to a polygon somebody else owns.
+
+## 1. Artifact, repository, paths
+
+| what | value |
+|---|---|
+| artifact | `com.dcj/us-census` |
+| GitHub | `github.com/dcj/us-census` |
+| working copy | `~/projects/dcj-clj/repo/us-census` |
+| shadow repo | `~/projects/dcj-clj/shadow-repo/us-census` |
+| namespace root | `census` |
+
+`us-census` names the subject, and leaves room for TIGERweb and the geocoder, which an API-shaped name would not. The group id says whose it is and `deps.edn` says what language it is. The namespace root drops the qualifier as clj-shacl's does. Clojars returns zero hits for `census`, queried 2026-12-21.
+
+## 2. Namespaces
+
+| namespace | holds | release |
+|---|---|---|
+| `census.client` | the one `HttpClient`, the key, the cache policy, the retry policy, the concurrency bound | 0.1.0 |
+| `census.geography` | the level registry keyed on `geoLevelDisplay`, `levels`, `resolve-level`, `plan`, `parse-geoid`, `parse-geoidfq` | 0.1.0 |
+| `census.schema` | the Malli schemas: the request contract, the metadata shapes as open schemas, the per-level `:within` schema compiled from `geography.json`, and the period as an interval or an instant | 0.1.0 |
+| `census.data` | `fetch`, `rows`, `reducible`, chunking and stitching, the row builders | 0.1.0 |
+| `census.catalog` | `data.json`, one dataset's entry, `vintages`, `latest`, `period` | 0.1.0 |
+| `census.variables` | `variables.json`, one variable, `groups.json`, one group, value domains under `values.item` | 0.1.0 |
+| `census.cache` | the three-state metadata cache | 0.1.0 |
+| `census.coerce` | sentinel-aware coercion and estimate/MOE pairing, as transducers | 0.1.0 |
+| `census.geometry` | TIGERweb service and layer resolution, GeoJSON, and a GEOID attach that reads no coordinate | 0.2.0 |
+| `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` | 0.2.0 |
+| `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath | 0.2.0 |
+| `census.interval` | the `com.dcj.util/time` adapter, resolved the same way | 0.2.0 |
+| `census.relationship` | relationship-file URLs and the pipe-delimited reader | 0.3.0 |
+
+All `.clj`. ClojureScript shares none of the four load-bearing pieces (`java.net.http`, a JVM JSON parser, the `java.net.URI` constructor, `GZIPInputStream`), and the central function would return a value on the JVM and a promise in a browser, which is two libraries in one file.
+
+`census.dataset` and `census.interval` are the only namespaces permitted to fail to load, and nothing else requires them.
+
+## 3. Return values
+
+A data response is an array of arrays of JSON strings with its column names in row zero, and the column names are not a set: a predicate repeated in `get` duplicates its column, verified 2026-12-21 against `2023/acs/acs5` with `&B19013_001E=150000:300000`, whose header came back `["NAME","B19013_001E","B19013_001E","state","county"]`. Everything else follows from refusing to lose that.
+
+**The primitive.** `census.data/fetch` returns a map and never throws for an outcome the API considers normal.
+
+```clojure
+#:census{:outcome   :rows            ; or :no-rows
+         :columns   ["NAME" "P1_001N" "state" "county" "tract"]
+         :rows      [["Census Tract 1001, Santa Cruz County, California" "2294" "06" "087" "100100"] ...]
+         :labels    nil              ; the descriptive=true label row, when asked for
+         :requests  1
+         :uri       "https://api.census.gov/data/2020/dec/pl?get=...&key=REDACTED"
+         :level     #:census{:sumlevel "140" :name "tract" :reference-date "2020-01-01"}
+         :vintage   2020            ; what `latest` resolved to, if it was used
+         :period    #:census{:kind :instant :at #local-date "2020-04-01"}}
+```
+
+`:columns` is an ordered vector. `:rows` are vectors of exactly what the API sent: strings, and `nil` where the API sent a JSON `null`, which `get=group(B01003)` does in the empty annotation column (verified 2026-12-21). The `:uri` carries `key=REDACTED`, because it travels into logs and into `ex-data`.
+
+**`:no-rows` is a value, not an empty vector and not an exception.** HTTP 204 with a zero-length body and `content-type: application/json;charset=utf-8` is what a geography absent from the requested vintage returns, and what a nonexistent code returns: both `for=tract:010100&in=state:06 county:075` and `for=county:999&in=state:06` against `2020/dec/pl` returned 204 with size 0 (measured 2026-12-21). The API conflates "wrong vintage" with "genuinely zero rows" and so does this library, in one named outcome a caller can branch on. The empty body never reaches the JSON reader, because the status is read first, always.
+
+**The convenience.** `census.data/rows` returns a realized vector of maps and throws on `:no-rows`, carrying the plan in `ex-data`. Throwing is the right default because the caller who reached for the sugar has already decided absence is a bug, and a cross-vintage workflow hits 204 routinely. `{:on-absent :nil}` returns `nil` instead.
+
+**Keys are the API's own column names, as strings, by default.** `{"NAME" "Solano County, California", "B19013_001E" "99994", "B19013_001M" "2122", "state" "06", "county" "095"}`. Two reasons, and the second is decisive: a keywordizing default silently collapses the duplicated column above, and `clojure.core/keyword` accepts `"county (or part)"` and `"block group"` and produces a keyword the reader cannot read back. Key naming is a `:builder-fn` option rather than a decision baked into the return, following `next.jdbc`, and `census.data/keyword-keys` ships beside the default: it munges spaces and parentheses to hyphens, and throws on a collision in the munged set rather than dropping a column.
+
+**Transducers are the shape of every transformation this library offers.** `census.coerce/numeric`, `census.coerce/moe-pairs` and the row builders are transducers rather than functions over a collection, so the same step works against `reducible` without realizing, against a vector from `rows`, and inside a caller's own `comp` with steps the library never saw. Nothing in the library consumes a collection it was handed in order to return another one.
+
+**Nothing is coerced.** `"270861"` stays a string and so does `"-666666666"`. Sentinels are in band and typed as strings: seven `-666666666` and seven `-222222222` values came back from `B19013_001E,B19013_001M` over San Francisco tracts on `2023/acs/acs5` (measured 2026-12-21), and `group(B01003)` for Santa Cruz County returned `"-555555555"` for the margin and `"*****"` for its annotation. A value column can carry a non-value, and parsing it as a long gives a median income no caller asked for. `census.coerce/numeric` takes an explicit sentinel set; the set lives in `doc/sentinels.md` with its date.
+
+**No suffix convention.** `B19013_001E` and `B19013_001M` arrive as sibling keys under the names the caller asked for. `{:moe true}` expands a request by reading the `M` sibling off the variable's own `attributes` field, which `2023/acs/acs5/variables/B19013_001E.json` serves as the comma-joined string `"B19013_001EA,B19013_001M,B19013_001MA"`, at 208 bytes against 10,457,748 bytes for that vintage's whole `variables.json` (measured 2026-12-21). A library that appends a letter owns a convention, needs a hard-coded exception list for the variables with no margin, and rejects a caller who passes a complete variable ID. One that reads the sibling off the metadata owns nothing.
+
+**`census.data/reducible` returns an `IReduceInit`, and it is the primitive the others are built from.** `rows` realizes it into a vector; `fetch` is the single-request case. Building the eager path first and adding the lazy one later gets the dependency backwards, because the eager path then owns the chunking and the lazy one has to grow a second copy of it.
+
+A reducible is the right primitive because a real request is already several: the 50-variable cap splits a wide query, and a wide geography splits a deep one. `reduce` over a source that issues requests as it goes composes with `transduce` and `into` and supports a fold that never holds the rows at all. Verified 2026-12-21 against an `IReduceInit` over three rows: `transduce`, `into` with an xform, and a counting fold all behave.
+
+```clojure
+;; every tract in the state, coerced and summed, holding one chunk at a time
+(transduce (comp (census.coerce/numeric ["P1_001N"])
+                 (map #(get % "P1_001N")))
+           (completing +) 0
+           (d/reducible pl {:level :tract :within {:state "06"}
+                            :variables ["P1_001N"]}))
+```
+
+**Chunking joins on the columns the server added.** The cap is 50 variables and `for` and `in` do not count against it, so the chunk size is 50 flat. Each chunk is stitched to the next on the columns present in that chunk's header and absent from that chunk's `get` list, which is the only way to identify them and which is also correct under `ucgid`, where the single added column is `ucgid` and there are no components at all. A positional recombination is censusapi #82, where `B01001H_007E` came back as 141 against a true 15: a wrong number, not a crash. The test asserts a straddling list against single-chunk fetches of the same variables rather than pinning a literal.
+
+### Protocols, through metadata, and only two of them
+
+`datafy` and `nav`, attached to each row as metadata rather than implemented on a type. `clojure.core.protocols/Datafiable` and `Navigable` both carry `:extend-via-metadata true`, so a plain map can answer them and stay a plain map. Verified 2026-12-21: a map carrying `` `clojure.core.protocols/nav `` in its metadata satisfies `Navigable`, dispatches through `clojure.datafy/nav`, and is still `map?`. `extends?` against its class is false, which is the documented behavior and not a problem, because nothing here asks that question.
+
+What a row navigates to is the thing the caller would otherwise go and look up by hand:
+
+| from | to |
+|---|---|
+| a geography component column, `"county"` | that level's entry in the dataset's `geography.json` |
+| a variable column, `"B19013_001E"` | that variable's definition, the 208-byte fetch |
+| the `GEOID` column | the parsed components, and in 0.2.0 the TIGERweb feature |
+| the response map | its catalog entry, its level, its request plan |
+
+This is what makes a result explorable in Portal, REBL or Morse without the library knowing those exist, and it costs a caller who never calls `datafy` exactly nothing.
+
+**On rows, not on the row vector.** Metadata on a map survives `assoc`, `dissoc`, `select-keys` and `update`, and survives being carried as an element through `into`, `mapv` and `filter`. Metadata on the enclosing vector does not: `mapv`, `filterv` and `into` all drop it, though `conj` keeps it. Both measured 2026-12-21. So per-row navigation is durable and a `:census/columns` key hidden in the vector's metadata would not be, which is why the response map carries `:census/columns` as a value instead.
+
+**The library defines one protocol of its own, and it is not about the data.** The fetcher is a seam: a test, a fixture or a cache stands in for the network. `:extend-via-metadata true` on it means a plain map can be a fetcher, so a test needs no `deftype` and no `reify`, and the production client remains a map carrying its `HttpClient`.
+
+No protocol over rows, responses or geographies. Those are data, and the reason the return value is data is that a consumer can do anything to it without asking permission. A protocol there would take that back.
+
+## 4. Geography
+
+A request names a level and its parents, as data:
+
+```clojure
+(require '[census.data :as d])
+(def pl   #:census{:dataset "dec/pl"   :vintage 2020})
+(def acs5 #:census{:dataset "acs/acs5" :vintage 2023})
+
+(d/rows pl {:level :tract :within {:state "06" :county "087"}
+            :variables ["NAME" "P1_001N"]})
+
+(d/rows acs5 {:level :county :within {:state "06"}
+              :variables ["NAME" "B19013_001E"] :moe true})
+```
+
+A dataset is a path plus a vintage in one value, so a vintage cannot be forgotten, and `census.catalog/latest` fills the second from `data.json`'s `c_vintage` for that exact path. Never by arithmetic: `acs/acs5` runs through 2024 and `acs/acs1` through 2025 in the same catalog (measured 2026-12-21). Timeseries datasets carry no `:census/vintage`.
+
+**The registry is keyed on `geoLevelDisplay`, the summary level, with `requires` as the disambiguator.** `name` is not a key: `2020/dec/pl` serves 96 fips entries over 49 distinct names and `2023/acs/acs5` serves 65 over 43 (parsed 2026-12-21). `geoLevelId` does not exist in any dataset probed, so there is no fallback key. A level keyword that resolves to more than one summary level is an error naming the candidates, and the caller answers with `{:census/sumlevel "155"}`. Nothing in the API says the shortest `requires` chain is canonical, so there is no heuristic for picking one; asking the caller is both correct and one line.
+
+**Validation is a pure function of a document the API serves, and it runs by default.** `geography.json` for `2023/acs/acs5` is 14,160 bytes plain and 1,056 gzipped (measured 2026-12-21), and its `requires`, `wildcard` and `optionalWithWCFor` reproduce the API's refusals exactly, verified against the live API on 2026-12-21:
+
+| request | API | derivable from |
+|---|---|---|
+| `for=tract:*&in=state:*` | 400 `error: wildcard not allowed for 'state' in geography hierarchy` | `state` absent from tract's `wildcard` |
+| `for=tract:*&in=state:06` | 200 | `optionalWithWCFor` is `county` and the `for` value is `*` |
+| `for=block group:*&in=state:06` | 400 `error: unknown/unsupported geography hierarchy` | `county` required and not `optionalWithWCFor` |
+| `for=block group:*&in=state:06 county:* tract:*` | 200 | both parents in `wildcard` |
+
+Validation defaults on, against cognitect aws's precedent of making it a switch, for one reason: `error: unknown/unsupported geography hierarchy` is one English sentence covering an unknown level name, a valid level with an unsupported chain, and an ambiguous chain, and the Bureau can reword it. `{:validate false}` turns it off, and the escape hatch for anything the model does not cover is to pass `:census/for` and `:census/in` as verbatim strings, or `:census/ucgid`, which the planner leaves untouched.
+
+**Non-nesting levels are refused rather than forwarded.** ZCTA 860 and CBSA 310 in `2023/acs/acs5` carry neither `requires` nor `wildcard` (parsed 2026-12-21), so a request for one inside a parent is answered locally with the instruction that it must be requested nationally and tied to a parent through a relationship file.
+
+**GEOID is parsed and never built.** The API accepts decomposed components and never a GEOID, and returns both the components and `GEO_ID` when asked, so construction is never on the request path. Parsing is needed because TIGERweb, the Gazetteer, the geocoder and the relationship files all key on GEOID. `census.geography/parse-geoidfq` keeps the prefix, because the two-character geographic variant is the only field that says which boundary set a congressional district, state legislative district, CBSA, CSA, urban area, PUMA or ZCTA row belongs to, and it is not a function of summary level plus GEOID.
+
+`fetch` adds a `GEOID` column derived from the component columns in `requires` order, and under `ucgid` addressing derives it from the `ucgid` column's GEOIDFQ instead. Under a caller-supplied verbatim `:census/for` it adds nothing.
+
+## 5. Time
+
+Five different things are called a date here, and conflating them is the signature error of census work. The library names each separately and derives none of them from another.
+
+| what | where it lives | who sets it |
+|---|---|---|
+| dataset vintage | `:census/vintage` on the dataset value | the caller, explicitly |
+| geography reference date | `referenceDate` per level in the registry | the dataset, read from `geography.json` |
+| the period an estimate describes | derived from the product, not from the API | the library, and it says so |
+| a timeseries instant or range | the `time` predicate | the caller, per query |
+| boundary vintage for geometry | the TIGERweb service name | the caller, named separately |
+
+**A vintage is a label, not a period, and the catalog's own `temporal` field gets this wrong.** `2023/acs/acs5` carries `temporal` `"2023/2023"`, and a 5-year estimate labeled 2023 describes 2019 through 2023. It is also absent before the 2020 vintage, and only 888 of the catalog's 1,808 entries carry the field at all (all measured 2026-12-21). So `temporal` is not surfaced. `census.catalog/period` derives it from the product instead, because that rule is arithmetic and stable, and its docstring says it is derived and names the rule.
+
+That distinction is the one that bites hardest in practice. A caller asking for median income "in 2023" from `acs/acs5` is asking for a five-year average that includes 2019, and nothing in a bare response says so. `:census/period` rides in the response map beside `:census/level` for that reason.
+
+**A period is an interval or an instant, and which one is part of the value.** A decennial count is a point: everybody where they lived on April 1, 2020. An ACS five-year estimate is an average over sixty months. Those are different kinds of measurement, not different lengths of the same one, and a caller joining them needs to know which they hold. A pair of years cannot say it, so the kind is in the value:
+
+```clojure
+;; 2023/acs/acs5
+#:census{:kind :interval :from #local-date "2019-01-01" :to #local-date "2023-12-31"}
+
+;; 2020/dec/pl
+#:census{:kind :instant :at #local-date "2020-04-01"}
+```
+
+**Endpoints are `java.time.LocalDate`, and the library adds no date dependency.** `LocalDate` is in the JDK, it is comparable, and a consumer who wants tick converts with `tick.core/date`. Imposing a time library on a census client is the same mistake as imposing a dataframe, and for the same reason: the conversion out is one call and the conversion back is not.
+
+`com.dcj.util/time` has a better interval than a pair: `util.time.interval.Interval` reports which kind of bound it was, which is the property that matters here, and `definitions/src/definitions/common.clj` records that date intervals became comparable in 2.3.0. It is a released version rather than a SNAPSHOT, and could be published to Clojars.
+
+It is still not what the core returns, for the same reason tablecloth is not the return type. This artifact is for strangers: `java.time.LocalDate` is a type every Clojure and Java consumer already has, and a defrecord from a library they have not heard of is a thing they must adopt to read a date. Depending on it would also gate this artifact's Clojars release on that one arriving there first, which is the sequencing argument that put geometry in a second artifact.
+
+So `census.interval` converts a period to a `util.time.interval.Interval`, resolved from the consumer's own classpath exactly as `census.dataset` resolves tablecloth. A caller already in this family gets the family's type in one call; a stranger never meets it.
+
+**The vintage question is an Allen relation, and the representation is chosen so a caller can ask it directly.** Whether a boundary vintage is sound for a dataset is not a yes or no: a reference date `during` the period the data describes is a different situation from one that `precedes` it, and both differ from two periods that `overlap`. That is the vocabulary, and `tick.alpha.interval` implements the thirteen relations with `new-interval` taking `LocalDate` endpoints, which is exactly what a period carries.
+
+```clojure
+(require '[tick.alpha.interval :as ti])
+
+(let [{:census/keys [from to]} (:census/period response)
+      boundary (:census/reference-date (:census/level response))]
+  (ti/contains? (ti/new-interval from to) (ti/bounds boundary)))
+```
+
+The library implements none of this and depends on neither tick nor `util.time`. It makes the comparison possible by handing over both sides as values those libraries already accept, and says in the docstring that the relation is the question, because a caller who does not know to ask it is the one who joins 2023 estimates to 2010 boundaries without noticing.
+
+Interval bounds are closed at both ends and said so in the schema, rather than left to a convention. The same `definitions` namespace is where that lesson is written down: a `tstzrange` does not canonicalize, so one column holds both closed and half-open values, and an interval that is faithful sometimes and silently half-open otherwise is the failure the whole namespace exists to stop.
+
+**A vintage is chosen from the catalog, never by arithmetic.** `acs/acs5` runs 2009 through 2024 and `acs/acs1` runs 2005 through 2025 with **no 2020 at all**, and `dec/pl` exists only for 2000, 2010 and 2020 (measured 2026-12-21). So last year is not a vintage, the latest of one product is not the latest of another, and a gap is real rather than an oversight. `census.catalog/vintages` returns what exists for an exact path and `latest` takes the maximum of those.
+
+**`latest` resolves once and reports what it resolved to.** A query that says "latest" is not reproducible by construction, so the response carries the vintage it actually used, and the docstring tells a caller to pin it once they have an answer they intend to keep. Nothing in the library treats an unpinned vintage as an error, because exploration is a legitimate use.
+
+**`c_dataset` is not a key; `(c_dataset, c_vintage)` is.** The catalog holds one entry per pair, so taking the first match for `["acs" "acs5"]` returns the 2009 entry and not the newest (measured 2026-12-21). Every catalog lookup groups before it picks.
+
+**The geography reference date is read, not assumed.** `2020/dec/pl` reports `2020-01-01` for county, tract and block group, and `2023/acs/acs5` reports `2023-01-01` for the same levels, so the registry carries the date the dataset itself claims rather than one inferred from the vintage. It is a `LocalDate` like the period's endpoints, so the comparison a caller actually makes, whether a boundary's reference date falls inside the period the data describes, is `(.isBefore ...)` on values they already hold rather than a parse they have to write. The answer is theirs to make: the library reports both and refuses nothing on their account.
+
+**A timeseries dataset has no vintage.** It carries no `c_vintage`, and its `time` is a required predicate declared in its own `variables.json` with a `datetime` sub-map saying which components it accepts. A timeseries request is a different request kind for that reason, validated from that declaration rather than from a hardcoded `time` key, and it is 0.3.0 work.
+
+## 6. The key
+
+`(census.client/client)` takes `:key`, else reads `CENSUS_API_KEY`, else holds none. Nothing is ever written to a dotfile on the user's behalf.
+
+Metadata needs no key: `data.json`, `geography.json`, `variables.json`, `groups.json` and `examples.json` all answer 200 unkeyed, so the whole validation and discovery surface works, and tests, before a credential exists. The key check lives at the data call and nowhere earlier.
+
+A data query without a key is a 302 to `missing_key.html` carrying `x-datawebapi-keyerror: 1` and an empty body; an unregistered key is a 302 to `invalid_key.html` with the same header (both observed 2026-12-21). **The client is built with `HttpClient$Redirect/NEVER` and a test asserts it.** Under `NORMAL` the same request returns 200 with an HTML page titled "Missing Key" and no `x-datawebapi-keyerror` header at all, which destroys the only machine-readable signal and hands the JSON reader HTML. There is no unkeyed mode and no 500-per-day budget: request number one without a key is a redirect, and the widely quoted daily figure does not describe the live API.
+
+## 7. Caching
+
+`census.cache`, in 0.1.0 rather than as a later concession, with the cache location a parameter from the first release. tigris's three states, adapted to a JVM where a session is the natural unit:
+
+| `:cache` | behavior |
+|---|---|
+| unset | per-process, in memory, for the life of the client |
+| a path | persistent on disk under that path |
+| `false` | none |
+
+The absence of a setting is different from a request to bypass. Entries are keyed on the catalog entry's `modified` field, which `2020/dec/pl.json` serves as `"2020-05-28 00:00:00.0"`.
+
+Metadata only. Data responses are never cached, because a caller who wants that wants it at their own granularity. Geometry is cached only under an explicit path. Three fetch granularities are exposed because the sizes demand it: `data.json` is 5,272,716 bytes plain and 333,140 gzipped, one dataset's catalog entry at `<path>.json` is a few kilobytes, and one variable's definition is a few hundred bytes (all measured 2026-12-21). Every request sends `Accept-Encoding: gzip` and inflates through `GZIPInputStream`; `variables.json` is read through `clojure.data.json/read` over a `Reader` off `BodyHandlers/ofInputStream` rather than materialized as a String.
+
+## 8. Geometry, and the two artifacts
+
+The Census Data API serves no geometry at all. `geoinfo` serves `AREALAND`, `AREAWATR`, `INTPTLAT` and `INTPTLON` as scalar attributes of a geography (verified 2026-12-21 for `06087`), so area and a representative point need no shapefile and no JTS.
+
+The split is by competence. **This library knows where Census polygons live; it does not know what a polygon is.**
+
+| artifact | knows | release |
+|---|---|---|
+| `com.dcj/us-census` | TIGERweb service, group and layer resolution, URL construction, generalization, pagination. Returns GeoJSON as text or as Clojure data | 0.2.0 |
+| `com.dcj/us-census-geo` | parsing to JTS, conforming to the geospatial library's `Featurelike`, joining rows to features | when the geospatial library exists |
+
+Fetching a polygon is Census knowledge and belongs with the rest of it. The TIGERweb manifest is a thicket, and absorbing it once is most of the value: resolution is by the pair (group layer name, layer name), never by layer name alone and never by a pinned number, because in the `Tracts_Blocks` service `Census Tracts` is the name of four layers and the vintage is the parent group, ids 4 and 5 under `ACS 2026`, 7 and 8 under `ACS 2025`, 10 through 12 under `Census 2020` (measured 2026-12-21). Vintage across services is a service name, since `tigerWMS_ACS2012` through `tigerWMS_ACS2026`, `tigerWMS_Census2010`, `tigerWMS_Census2020`, `tigerWMS_Current` and `tigerWMS_CurrentBlocks` are separate services. Boundary vintage is named separately from data vintage, because they are separately wrong.
+
+In 0.2.0, with no geometry dependency:
+
+- `census.geometry/geojson` returns the FeatureCollection as a String, for a consumer who will hand it to a library that parses GeoJSON text, so only one party pays a parse.
+- `census.geometry/features` returns it parsed as Clojure data.
+- `census.geometry/attach` puts a value from a GEOID-keyed map into each feature's `properties`. It is a map lookup and it reads no coordinate.
+
+That is usable on its own, and it is why the second artifact is optional rather than a missing half: a consumer hands the string to the GeoJSON reader they already have, which for geo-grid is `geo.io/read-geojson`.
+
+**The rule: no namespace in `us-census` dereferences a `"geometry"` value, measures a coordinate, or constructs one.** Areal interpolation, spatial predicates, the spatial index, reprojection, water erasure and dot density belong to the geospatial library that `~/projects/acn/repo/definitions/doc/stack-design.md` plans, which also records that the existing interpolation is quadratic in geometry tests and takes minutes over a county at H3 resolution 8. The prior art shows the price of crossing: tidycensus's `interpolate_pw` documents that it does not transfer ACS margins of error correctly, breaking the one invariant tidycensus will not let users turn off, and censusdis's in-download `remove_water` deleted land across six states.
+
+**Why a second artifact rather than a namespace.** Two reasons, both about scheduling and about who pays, and neither about whether the geospatial library can be published: that document says the destination is Clojars for everything and the private repository is a waypoint.
+
+The geospatial library's general form is deferred behind a PROJ gate with real conditions, a bound geodesic family, a callable off-pool transform and an outside patch merged. A `us-census` that depended on it would wait on that gate for no benefit to anyone who wants census data. And a consumer fetching ACS tables would inherit its closure, which at the `proj` end is 39 jars and 105 MB, to use none of it.
+
+`us-census-geo` depends on both and neither depends on it, so the graph stays a tree. Its surface is small, because `ovid`'s `Featurelike` is a geometry plus a properties map and a plain map satisfies it, which is the same reason the join is a map lookup on this side of the line.
+
+Geometry is not in `fetch`. One form taking a `:geometry` flag would touch two hosts and hide a seam that matters: parsed GeoJSON is not what a GeoJSON reader consumes. Two functions and a three-line join keep the seam visible and let the caller pick which side pays the parse.
+
+Server-side generalization is what makes this a one-call path: all tracts of `06087` as GeoJSON at `maxAllowableOffset=0.001` is 43,200 bytes (measured 2026-12-21) against a `tl_2024_06_tabblock20.zip` of 350.7 MB for blocks. Nothing generalized is a legal boundary, which the docstring says, with TIGER/Line named as where an authoritative one comes from.
+
+## 9. Dependencies
+
+The published artifact's runtime closure, in full:
+
+| artifact | version | why |
+|---|---|---|
+| `org.clojure/clojure` | 1.12.8 | the current release, and the pin the two most recently touched siblings carry |
+| `hato/hato` | 1.0.0 | wraps `java.net.http.HttpClient`; its pom carries every dependency at `scope test`, so it adds one artifact and nothing else |
+| `org.clojure/data.json` | 2.5.2 | the parser; its jar holds `clojure/data/json.clj` and its pom declares no compile-scope dependency |
+| `metosin/malli` | 0.20.4 | the geography schemas built from `geography.json`, the request contract, the coercion transformers; already this family's vocabulary |
+
+Three artifacts beyond Clojure. hato and data.json drag in nothing; Malli brings six and is the one deliberate cost in the closure. Decided 2026-12-21.
+
+**hato supplies transport, and is worth one artifact.** Measured the same day: resolved alone it adds exactly itself; its redirect default is already `NEVER`, so the credential signal survives without configuration; it decompresses gzip even when the body is taken `:as :string`, confirmed against a `content-encoding: gzip` response from `2020/dec/pl/variables/P1_001N.json`; `:query-params` encodes `for=block group:*` and `in=state:06 county:085` correctly, leaving the colons and asterisks and encoding the spaces; and `:throw-exceptions? false` returns failures as data with headers reachable by name, including `x-datawebapi-keyerror`. That is roughly forty lines of `java.net.URI` and `GZIPInputStream` plumbing not written, and hand-rolled URL encoding is the kind of thing that is subtly wrong once and then wrong for good.
+
+**The body is taken `:as :string` and parsed explicitly, not through hato's `:as :json`.** Two reasons, and the second is the real one. hato's JSON path resolves `cheshire.core` by name, so `:as :json` would put jackson-core, jackson-dataformat-smile, jackson-dataformat-cbor and tigris into every consumer's classpath, and a consumer holding jsonista as well would resolve one of them at the wrong Jackson minor. And section 9 branches on status first and content type second: 204 must never reach a parser, 400 bodies are `text/plain`, 404 and 405 are Tomcat HTML. Coercion before that branch is work to be reasoned around rather than work wanted. `:as :string`, branch, then `clojure.data.json/read-str` is what the error table already describes.
+
+`data.json` parses what this API serves, including the ACS labels carrying escaped double quotes: `B06009_004E`'s label round-trips (checked 2026-12-21).
+
+**Malli is a dependency, and it earns it.** It is already this family's vocabulary: `definitions`, `database`, `asp-clj`, `swim-data` and `procedures-workbench` all pin it, `definitions` at 0.20.3 against a current 0.20.4. Four roles, and the first is the one that changes the design rather than decorating it.
+
+**The geography planner compiles a schema per level, from `geography.json`.** A level's `requires` chain and its `wildcard` set are data fetched at runtime and different per dataset, so no schema written by hand expresses them. A schema BUILT from them does, because a Malli schema is data: `requires` becomes the required keys of a `:map` over `:within`, `wildcard` decides whether `"*"` is an allowed value at each, and the result is cached in the registry beside the level. `malli.error/humanize` then produces the refusal, which is better than a hand-rolled message and is one line rather than twenty. This is the argument that persuaded me, and it runs against my own first instinct, which was that validation here is data and therefore not a schema problem. It is data, and Malli's answer to that is to make the schema from the data.
+
+**The request map is a contract this library owns**, unlike everything it receives, so `{:level :tract :within {...} :variables [...] :moe true}` is validated before a request is built, with the explain humanized.
+
+**Coercion is a transformer.** The sentinel-aware string-to-number step is a `malli.transform` decoder rather than a bespoke function, so the sentinel set is data in the schema and a caller can supply their own.
+
+**Generative testing.** Generate a level and a parent chain from the registry's own schemas and assert the planner's local refusal agrees with what the API answers. That is the part of this library a generator finds bugs in that an example does not.
+
+What Malli is still not used for: **a closed schema over the Bureau's documents.** Those shapes are observations dated 2026-12-21, not a contract. No OpenAPI or JSON Schema exists for any of them, this library ignores unknown keys rather than rejecting them, and a closed schema would turn an upstream addition into a failure. The metadata schemas are open, assert only the keys the library reads, and exist to document the shape and to fail early when a document stops carrying something load-bearing.
+
+The cost, accepted 2026-12-21: 11 artifacts and 5.0 MB, including `org.clojure/test.check` at compile scope and not optional, so a consumer inherits a property-testing library.
+
+Argued and rejected:
+
+- **`cheshire` and `jsonista`.** Each puts three or four Jackson artifacts into every consumer's classpath and they pin Jackson at different minors, so a consumer holding both resolves one wrong. Parse throughput is irrelevant against a network round trip, and nothing this library parses needs more than `data.json` gives.
+- **`charred`.** Also zero-dependency (1.050 current on Clojars, checked 2026-12-21), but not an `org.clojure` artifact and not the house pin.
+- **`clj-http`.** `clj_http/core.clj` hard-calls `(.setRedirectsEnabled true)`, which is the one setting that converts this API's credential error into a JSON parse error. It is the pin in `geo-grid/deps.edn` today, and converting geo-grid removes it.
+- **`tech.ml.dataset` and `tablecloth`.** 34 and 35 distinct transitive artifacts (measured 2026-12-21; tablecloth's current release is 8.024). Disqualifying as a return type. `census.dataset` resolves `tablecloth.api/dataset` from the consumer's own classpath at call time and throws a message naming the coordinate if it is absent; tablecloth appears in a `:dataset` test alias and never in `:deps`.
+- **A shapefile reader and JTS.** Not needed: TIGERweb serves GeoJSON and generalizes server-side, and the library computes with no coordinate.
+- **`com.dcj.util/{config,json,yaml,edn,time}`.** None appear in any namespace. geo-grid pins five of them as SNAPSHOTs, and a published artifact whose closure contains a SNAPSHOT is not installable.
+
+Build and test, absent from the published closure and unchanged from the house template: tools.build, `slipset/deps-deploy` 0.2.5, `com.dcj/codox-md` 0.4.0, `com.dcj/build-provenance` 0.2.0 under `:build`; kaocha 1.91.1392 under `:test`; nrepl, cider-nrepl and `com.dcj/clj-doc-browse` under `:nrepl`.
+
+## 10. Errors
+
+Five outcomes. Branch on status first and on content type second, never on the English of the message.
+
+| condition | detection | result |
+|---|---|---|
+| rows | 200 | `:census/outcome :rows` |
+| no rows | 204, empty body, `application/json` | `:census/outcome :no-rows` |
+| credential | 3xx carrying `x-datawebapi-keyerror`; `location` separates missing from invalid | `ex-info`, `:census/kind :missing-key` or `:invalid-key` |
+| query construction | 400, `text/plain` | `ex-info` whose message is the body verbatim, `:census/kind :bad-query` |
+| wrong path or method | 404 or 405, Tomcat HTML | `ex-info` naming the URI and status, `:census/kind :not-found`; the HTML body is not in `ex-data` |
+| refused locally | the geography planner | `ex-info`, `:census/kind :geography`, with the dataset's own candidate hierarchies |
+
+The body is read exactly once, through a `delay` over the single `InputStream`. Reading it twice throws "closed" and replaces the server's own `error: unknown variable 'NOPE_999X'` with a message naming nothing.
+
+Unknown metadata keys are ignored, never rejected. No OpenAPI or JSON Schema exists for any of these documents, so the shapes this library encodes are observations dated 2026-12-21. Three normalizations are applied on the way in and are the only ones: trim the `"universe "` key that `groups.json` serves with a trailing space, split `attributes` on comma, split `group` on comma.
+
+Retry covers 429, 500, 502, 503, 504 and `IOException`, with exponential backoff, jitter, a five-attempt cap and `Retry-After` honored when present. Every request is a GET, so retry is safe. The concurrency bound defaults to 4. Neither number is tuned, and the justification is request volume rather than a published rate: the 50-variable cap and one geography level per query mean a real workload is tens to thousands of requests. The only documented limits are 50 variables and the key requirement. Probing a federal API for its throttle point is not something to do uninvited, so the policy is defensive and the docstring says it is defensive.
+
+## 11. Testing
+
+The corpus is `examples.json`, which carries an `exampleValue` per geography level alongside its `requires` chain: `2020/dec/pl`'s is `{"get": ["NAME"], "tabulate": [], "fips": [{"name": "us", "exampleValue": "1", "geoLevelDisplay": "010", "referenceDate": "2020-01-01"}, ...]}` (parsed 2026-12-21). Each entry is a query the Bureau asserts should work, so the smoke suite regenerates and pins no count that the next vintage falsifies. Where a count is genuinely the assertion, it compares against the registry rather than a literal.
+
+Live tests sit behind an environment guard. The validator, the planner, the row builders, the chunk stitcher, the GEOID parsers and the error classifier are all testable with no credential, against recorded fixtures under `test/resources/`.
+
+## Scaffolding
+
+Copy `~/projects/dcj-clj/repo/clj-shacl` rather than running `clj-lib-init`, which has drifted: it pins deps-deploy 0.2.2 and codox-md 0.1.0, omits build-provenance entirely, omits the `ci` artifact assertions, `tag`, `release` and `check-deployable!`, omits the `:pom-data` `[:description]` and `[:url]` entries without which `check-jar-pom!` fails and shows one README badge against three.
+
+Files: `deps.edn` with `:paths ["src" "resources"]` and the four aliases `:dev :build :nrepl :test`; `build.clj` with `lib`, `version`, `description`, `url`, the `:pom-data` license block, and `test ci install deploy tag release` plus the private precondition checks; `tests.edn` byte-identical to its siblings; `.gitignore`; `.markdownlint-cli2.jsonc`; `LICENSE`; `LICENSES/MIT.txt`; `REUSE.toml` with one `[[annotations]]` block on `path = "**"` and no SPDX header in any `.clj` file; `README.md` with the three mandated badges and no prose section duplicating what they link to; `CHANGELOG.md` in Keep a Changelog 1.1.0; `CONTRIBUTING.md`; `SECURITY.md`; `RELEASING.md`; `.github/workflows/ci.yml` with pinned action versions, `permissions: contents: read`, and a Java 21 and 25 matrix running clj-kondo then kaocha. MIT, "Clark Communications Corporation". Shadow repo per the `shadow-repo-init` skill, with `.beads`, `.claude`, `AGENTS.md` and `CLAUDE.local.md` symlinked into the real repo.
+
+Deploy with `CLOJARS_PASSWORD="$CLOJARS_TOKEN_COM_DCJ"`.
+
+# Plan
+
+Ordered, as beads issues under one epic. Items 1 through 7 are 0.1.0; each later item ships alone.
+
+0. Repository and shadow repo. Copy clj-shacl's file set, change the coordinates, pin Clojure 1.12.8 and codox-md 0.4.0, run `reuse lint`, `clj-kondo --lint src test dev` and `clojure -M:test` green on an empty suite. Done when CI passes on Java 21 and 25 with nothing in `src`.
+
+1. `census.client` and the private send path. Build the `HttpClient` with `Redirect/NEVER`; assemble the URI with the multi-argument `java.net.URI` constructor from raw values; send `Accept-Encoding: gzip` and inflate; read the status before the body and the body exactly once through a `delay`; redact `key=` in every URI that escapes. Tests: the five outcomes, each asserting `:census/kind` or `:census/outcome`, against recorded fixtures, plus one live test behind an environment guard, plus a test that asserts the redirect policy is `NEVER`.
+
+2. `census.catalog` and `census.cache`. `data.json`, one dataset's entry at `<path>.json`, `vintages` and `latest` from `c_vintage` for the exact path, grouping by `(c_dataset, c_vintage)` because `c_dataset` alone is not a key, `period` derived from the product rather than from `temporal`, family classification from the `c_is*` flags rather than `c_dataset[0]` (three legacy paths put the product at segment zero). The three-state cache keyed on the entry's `modified`. Done when `latest` resolves `acs/acs1` and `acs/acs5` to different integers from the catalog, `vintages` for `acs/acs1` reports the gap at 2020, and nothing is written to a persistent location without an explicit path.
+
+3. `census.schema` and `census.geography`, the registry and the planner. The per-level `:within` schema is compiled from `requires` and `wildcard` and cached beside the level; refusals are `malli.error/humanize`d. Parse `geography.json` into a registry keyed on `geoLevelDisplay` carrying `name`, `requires`, `wildcard`, `optionalWithWCFor` and `referenceDate`. `resolve-level` from a munged keyword, erroring with the candidates on ambiguity. `plan` emitting `for`, `in`, the component order, and passing `:census/for`, `:census/in` and `:census/ucgid` through untouched. Done when the four probed hierarchy cases are refused or permitted locally in agreement with the live API, and the refusal message names the offending parent as the API's own does.
+
+4. `census.geography` identifiers. `parse-geoid` by the published digit widths, `parse-geoidfq` splitting at `US` into summary level, variant, component and bare GEOID. Parse only. Done when a 15-digit block GEOID and a `5001900US0601` both decompose, and the one-character block suffix case is either handled or documented as unhandled with its test.
+
+5. `census.data/reducible`, `fetch` and `rows`. `reducible` first and the other two over it. The request grammar over the planner, the `:no-rows` outcome, the 50-variable pre-flight, the ordered `:columns`, the derived `GEOID` column with its ucgid branch, `descriptive=true` surfacing `:census/labels`, the default string-key builder and `keyword-keys` with collision detection. Closes the per-tract and per-county tasks. Done when a tract query and a county query with `:moe true` return the shapes in section 3.
+
+6. `census.variables`. `variables.json` streamed through a `Reader`, one variable, `groups.json`, one group, value domains under `values.item` fetched lazily per variable since no `values.json` endpoint exists at any level. The `:moe true` expansion reads the `M` sibling from `attributes`. Done when a 208-byte per-variable fetch satisfies an MOE expansion with no large document read.
+
+7. `census.data` chunking and `census.coerce`. Chunk at 50; stitch on the columns present in a chunk's header and absent from that chunk's `get`. Sentinel-aware coercion and MOE pairing as transducers, with `doc/sentinels.md` dated. Done when a straddling variable list stitched across chunks equals single-chunk fetches of the same variables, asserted per variable rather than by row count.
+
+8. Smoke suite generated from `examples.json`, one query per level per dataset over a sampled set of catalog entries.
+
+9. README, CHANGELOG, `doc/` pages for sentinels and for the metadata shapes as dated observations, then 0.1.0 to Clojars.
+
+10. 0.2.0: `census.geometry` (service and group-plus-layer resolution from the MapServer manifest, `geojson`, `features`, `attach`, pagination), `census.geocoder`, `census.dataset`. No geometry dependency enters the closure.
+
+11. 0.3.0: `census.relationship`, a timeseries request kind validating required predicates from `variables.json`'s `required` flag rather than hardcoding `time`, and a group-addressing request kind whose width is read from `groups/<GROUP>.json` before the request.
+
+12. `com.dcj/us-census-geo`, its own repository, when the geospatial library exists and is published. Parses what `census.geometry` returns, conforms it to `Featurelike`, joins rows to features. Depends on both and is depended on by neither.
+
+13. geo-grid conversion, last and separate. A dependency swap, not a refactor: there is nothing to port from its 70-line census namespace, and the swap removes clj-http and the five `com.dcj.util` SNAPSHOT pins from that path.
