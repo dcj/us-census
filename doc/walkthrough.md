@@ -117,7 +117,7 @@ The other 237 are now longs: `101974` rather than `"101974"`. `census.coerce/num
 ;;      "B19013_001E" "158958" ... "block group" "2" "GEOID" "060750161012"}]
 ```
 
-The tract whose median the Bureau would not compute is made of two block groups it would, at 30,595 and 158,958. Reported as observed; the Bureau's suppression and computation rules are its own.
+The tract whose median the Bureau would not compute is made of two block groups it would, at 30,595 and 158,958.
 
 ## Area and a point, with no geometry library
 
@@ -288,7 +288,7 @@ This library depends on no date library, so `census.interval` hands both sides t
 ;;                                 :empty? false}
 ```
 
-Both endpoints are members, which is what a census period is and what a pair of years cannot say. A reference date becomes the interval of that single day, so the two are comparable:
+Both endpoints are members, which is what a census period is. A reference date becomes the interval of that single day, so the two are comparable:
 
 ```clojure
 (ti/relation (ci/as-util-day (:census/reference-date (:census/level r)))
@@ -308,7 +308,7 @@ Both endpoints are members, which is what a census period is and what a pair of 
 
 `tick.core/date` is the shorter way to write a date, and it needs no conversion: on the JVM it returns a `java.time.LocalDate`, equal to the one `LocalDate/parse` gives, so it feeds either adapter. `com.dcj/util-time` depends on tick, so a caller holding that one already has it.
 
-A 2010 boundary set `:precedes` a 2019-2023 estimate entirely. Nothing in the API or in a bare response says so, which is why the period rides in the response map.
+A 2010 boundary set `:precedes` a 2019-2023 estimate entirely, which no part of the response states, so the period rides in the response map.
 
 A decennial period is a point, and arrives as the one day it names:
 
@@ -332,7 +332,7 @@ tick is the same question in its own vocabulary, and its own rendering of the ex
 ;; => true
 ```
 
-tick puts the end at the following midnight, covering the same days. Neither library is a dependency of this one, and calling an adapter without its library refuses by naming the coordinate to add.
+tick puts the end at the following midnight, covering the same days. Both are read from your own classpath, and calling an adapter without its library refuses by naming the coordinate to add.
 
 ## Starting from an address instead
 
@@ -407,7 +407,7 @@ The columns arrive in the order the request asked for them, including the margin
 
 Nothing is coerced here either: the values are the API's own strings, and `census.coerce/numeric` is how that changes, before this call as a transducer or after it on the dataset's own columns.
 
-tablecloth is 35 transitive artifacts and is read from your own classpath, not from this library's dependencies. Without it, `as-dataset` refuses by naming the coordinate to add.
+tablecloth brings dozens of transitive artifacts and is read from your own classpath. Without it, `as-dataset` refuses by naming the coordinate to add.
 
 ## A series rather than a vintage
 
@@ -435,7 +435,7 @@ So is which components `time` accepts:
 ;; refused: it accepts time as year, and 2022-Q1 names a quarter
 ```
 
-Nine timeseries datasets do accept a quarter, written `2024-Q1` with a capital Q. Neither the components nor the required predicates are a vocabulary this library carries; both are read from the dataset.
+Nine of the timeseries datasets accept a quarter, written `2024-Q1` with a capital Q (measured 2026-12-22). Both the components and the required predicates are read from the dataset.
 
 ## Tying one vintage to another
 
@@ -453,7 +453,7 @@ A 2020 tract is not a 2010 tract, and nothing in a row says how they relate. The
 
 The pairs are the two GEOID columns of a file that has exactly two, and `rows` is what reads one that does not. `reducible` reads a line at a time off the stream, so a national file is never held, and a fold that stops early closes the body where it stopped.
 
-Almost nothing about these files is uniform, and the reader reads each file's own shape rather than assuming one: the delimiter comes from the first line, a byte order mark is stripped where there is one, a quoted field carrying a comma stays one field, and column names can be supplied for a file whose data starts on line one. Three files under `rel/` are ISO-8859-1 while the host sends `text/plain` with no charset at all, so those are read with `{:encoding "ISO-8859-1"}`; read as UTF-8 they answer `San Sebasti\uFFFDn` and no error.
+The reader reads each file's own shape: the delimiter comes from the first line, a byte order mark is stripped where there is one, a quoted field carrying a comma stays one field, and column names can be supplied for a file whose data starts on line one. Several files under `rel/` are ISO-8859-1 while the host sends `text/plain` with no charset at all, so those are read with `{:encoding "ISO-8859-1"}`; read as UTF-8 they answer `San Sebasti\uFFFDn` and no error.
 
 ## Following a row back to what it means
 
@@ -520,4 +520,4 @@ Because the metadata rides on the map and not on a type, it survives being worke
 ;; => "B19013_001E"
 ```
 
-This is what makes a result explorable in Portal, REBL or Morse without the library knowing those exist.
+A result is explorable in Portal, REBL or Morse without the library knowing those exist.
