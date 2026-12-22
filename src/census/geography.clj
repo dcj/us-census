@@ -189,10 +189,39 @@
                            (str nm ":" v)))
                        (:census/requires level)))))
 
+(def ^:private wildcard
+  "The value a request gives a parent to mean every one of them."
+  "*")
+
+(defn- refuse-level-in-within!
+  "Refuses a :within that names the level itself. The level's own `for` value is
+  always the wildcard, so :within carries the parents and a specific code goes
+  through :census/for. Both a code and the wildcard reach this, because neither
+  belongs there, and without it the request reaches the candidate narrowing and
+  is refused as ambiguous, which names the wrong problem."
+  [request level-name]
+  (let [within (:within request)
+        k      (some-> level-name schema/level-key)]
+    (when (and k (contains? within k))
+      (throw (ex-info (str ":within names '" level-name "' itself, as " k " "
+                           (pr-str (get within k))
+                           ". It carries the parents a level sits inside, and the level's own `for`"
+                           " value is already the wildcard, so "
+                           (if (= wildcard (get within k))
+                             (str "drop " k ".")
+                             (str "a specific code goes in :census/for, as {:census/for \""
+                                  level-name ":" (get within k) "\"}.")))
+                      #:census{:kind   :geography
+                               :level  level-name
+                               :within within})))))
+
 (defn- plan-level
   [reg request]
+  (when-let [k (:level request)]
+    (refuse-level-in-within! request (name (request-key k))))
   (let [level  (level-of reg request)
         within (or (:within request) {})]
+    (refuse-level-in-within! request (:census/name level))
     (when-not (false? (:validate request))
       (when (and (seq within) (not (nesting? level)))
         (refuse-non-nesting! level))

@@ -31,6 +31,10 @@
                    :main-opts ["-m" "nrepl.cmdline"
                                "--middleware" "[cider.nrepl/cider-middleware]"]}
 
+           ;; util-time and tick are what census.interval adapts to, and are named
+           ;; here and never in :deps: a consumer supplies whichever they hold.
            :test {:extra-paths ["test" "test/resources"]
-                  :extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}}
+                  :extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}
+                               com.dcj/util-time {:mvn/version "2.4.0"}
+                               tick/tick {:mvn/version "1.0"}}
                   :main-opts ["-m" "kaocha.runner" "--config-file" "tests.edn"]}}}

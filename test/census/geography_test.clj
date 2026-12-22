@@ -111,6 +111,33 @@
     (testing "the catalog entry carrying `modified` is fetched once and held for the client"
       (is (= 1 (get @counts "2023/acs/acs5.json"))))))
 
+(deftest within-naming-the-level-itself-says-where-the-code-goes
+  (let [reg @acs5]
+    (testing "a specific code is pointed at :census/for, by the spelling that works"
+      (let [e (is (thrown? ExceptionInfo
+                           (geo/plan reg {:level :county :within {:state "06" :county "087"}})))]
+        (is (= :geography (:census/kind (ex-data e))))
+        (is (str/includes? (ex-message e) ":within names 'county' itself"))
+        (is (str/includes? (ex-message e) "{:census/for \"county:087\"}"))))
+    (testing "a wildcard is pointed at dropping the key, since the level already wildcards"
+      (let [e (is (thrown? ExceptionInfo
+                           (geo/plan reg {:level :county :within {:state "06" :county "*"}})))]
+        (is (str/includes? (ex-message e) "drop :county"))))
+    (testing "a level that is not ambiguous reaches the same refusal"
+      (let [e (is (thrown? ExceptionInfo
+                           (geo/plan reg {:level :tract
+                                          :within {:state "06" :county "087" :tract "010101"}})))]
+        (is (str/includes? (ex-message e) ":within names 'tract' itself"))))
+    (testing "and so does a request addressed by summary level"
+      (let [e (is (thrown? ExceptionInfo
+                           (geo/plan reg {:census/sumlevel "050"
+                                          :within {:state "06" :county "087"}})))]
+        (is (str/includes? (ex-message e) ":within names 'county' itself"))))
+    (testing "the spellings it points at are the ones that plan"
+      (is (= "state:06" (:census/in (geo/plan reg {:level :county :within {:state "06"}}))))
+      (is (= "county:087" (:census/for (geo/plan reg {:census/for "county:087"
+                                                      :census/in  "state:06"})))))))
+
 (deftest a-reissued-document-replaces-the-one-on-disk
   (let [dir (str (Files/createTempDirectory "census-levels" (make-array FileAttribute 0)))]
     (testing "a persistent cache serves a second client over the same directory"

@@ -180,6 +180,75 @@ A statewide tract query is one request returning every row at once. `:chunk-by` 
 
 1,772 tracts and 7,629,426 people, in 60 requests: one enumerating California's counties and one per county. The client's `:concurrency` decides how many of those are in flight, four by default, and the rows arrive in the order the counties were enumerated whatever order the requests complete in.
 
+## Asking whether the boundaries fit the data
+
+The interval this walkthrough opened with is the one that decides whether a join is sound. A tract's boundaries carry a reference date, the estimates describe a period, and whether the first falls inside the second is one of Allen's thirteen relations rather than a yes or no.
+
+This library depends on no date library, so `census.interval` hands both sides to whichever one you hold:
+
+```clojure
+(require '[census.interval :as ci]
+         '[util.time.interval :as ti])     ;; com.dcj/util-time, yours not ours
+
+(def r (d/fetch api acs5 {:level :tract :within {:state "06" :county "075"}
+                          :variables ["NAME"]}))
+
+(:census/period r)
+;; => #:census{:kind :interval :from #time/date "2019-01-01" :to #time/date "2023-12-31"}
+
+(:census/reference-date (:census/level r))
+;; => #time/date "2023-01-01"
+
+(ci/as-util-interval (:census/period r))
+;; => #util.time.interval.Interval{:beginning #time/date "2019-01-01"
+;;                                 :end       #time/date "2023-12-31"
+;;                                 :beginning-inclusive? true
+;;                                 :end-inclusive? true
+;;                                 :empty? false}
+```
+
+Both endpoints are members, which is what a census period is and what a pair of years cannot say. A reference date becomes the interval of that single day, so the two are comparable:
+
+```clojure
+(ti/relation (ci/as-util-day (:census/reference-date (:census/level r)))
+             (ci/as-util-interval (:census/period r)))
+;; => :during
+```
+
+`:during` is the answer you want: these boundaries were current within the span the estimates describe. The failure the design warns about reads differently:
+
+```clojure
+(ti/relation (ci/as-util-day (java.time.LocalDate/parse "2010-01-01"))
+             (ci/as-util-interval (:census/period r)))
+;; => :precedes
+```
+
+A 2010 boundary set `:precedes` a 2019-2023 estimate entirely. Nothing in the API or in a bare response says so, which is why the period rides in the response map.
+
+A decennial period is a point, and arrives as the one day it names:
+
+```clojure
+(ci/as-util-interval (cat/period pl))
+;; => #util.time.interval.Interval{:beginning #time/date "2020-04-01"
+;;                                 :end #time/date "2020-04-01" ...}
+```
+
+tick is the same question in its own vocabulary, and its own rendering of the extent:
+
+```clojure
+(require '[tick.alpha.interval :as tai])
+
+(ci/as-tick-interval (:census/period r))
+;; => #:tick{:beginning #time/date-time "2019-01-01T00:00"
+;;           :end       #time/date-time "2024-01-01T00:00"}
+
+(tai/contains? (ci/as-tick-interval (:census/period r))
+               (ci/as-tick-bounds (:census/reference-date (:census/level r))))
+;; => true
+```
+
+tick puts the end at the following midnight, covering the same days. Neither library is a dependency of this one, and calling an adapter without its library refuses by naming the coordinate to add.
+
 ## Following a row back to what it means
 
 Every row carries `datafy` and `nav` as metadata, so it stays a plain map and a caller who never navigates pays nothing:

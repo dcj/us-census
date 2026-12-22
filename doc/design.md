@@ -33,7 +33,7 @@ A Clojure library for obtaining US Census Bureau data: the Data API in full, the
 | `census.geometry` | TIGERweb service and layer resolution, GeoJSON, and a GEOID attach that reads no coordinate | 0.3.0 |
 | `census.geocoder` | address and point to GEOIDs; `benchmarks`, `vintages` | 0.3.0 |
 | `census.dataset` | the tablecloth adapter, resolved from the consumer's own classpath | 0.3.0 |
-| `census.interval` | the `com.dcj.util/time` adapter, resolved the same way | 0.3.0 |
+| `census.interval` | the `com.dcj/util-time` and tick adapters, resolved the same way | 0.3.0 |
 | `census.relationship` | relationship-file URLs and the pipe-delimited reader | 0.4.0 |
 
 All `.clj`. ClojureScript shares none of the four load-bearing pieces (`java.net.http`, a JVM JSON parser, the `java.net.URI` constructor, `GZIPInputStream`), and the central function would return a value on the JVM and a promise in a browser, which is two libraries in one file.
@@ -177,11 +177,13 @@ That distinction is the one that bites hardest in practice. A caller asking for 
 
 **Endpoints are `java.time.LocalDate`, and the library adds no date dependency.** `LocalDate` is in the JDK, it is comparable, and a consumer who wants tick converts with `tick.core/date`. Imposing a time library on a census client is the same mistake as imposing a dataframe, and for the same reason: the conversion out is one call and the conversion back is not.
 
-`com.dcj.util/time` has a better interval than a pair: `util.time.interval.Interval` reports which kind of bound it was, which is the property that matters here, and `definitions/src/definitions/common.clj` records that date intervals became comparable in 2.3.0. It is a released version rather than a SNAPSHOT, and could be published to Clojars.
+`com.dcj/util-time` has a better interval than a pair: `util.time.interval.Interval` reports which kind of bound it was, which is the property that matters here. It is on Clojars at 2.4.0, published under `com.dcj/util-time` rather than the `com.dcj.util/time` an earlier reading of this document gave (checked 2026-12-22), so a consumer needs no credentials to hold it.
 
 It is still not what the core returns, for the same reason tablecloth is not the return type. This artifact is for strangers: `java.time.LocalDate` is a type every Clojure and Java consumer already has, and a defrecord from a library they have not heard of is a thing they must adopt to read a date. Depending on it would also gate this artifact's Clojars release on that one arriving there first, which is the sequencing argument that put geometry in a second artifact.
 
-So `census.interval` converts a period to a `util.time.interval.Interval`, resolved from the consumer's own classpath exactly as `census.dataset` resolves tablecloth. A caller already in this family gets the family's type in one call; a stranger never meets it.
+So `census.interval` converts a period to whichever interval the caller holds, resolved from the consumer's own classpath exactly as `census.dataset` resolves tablecloth: `as-util-interval` and `as-util-day` for `com.dcj/util-time`, `as-tick-interval` and `as-tick-bounds` for tick. A caller already in this family gets the family's type in one call, a caller who reaches for tick gets tick, and a stranger meets neither. Both appear in the `:test` alias and in neither `:deps`.
+
+The two differ in how they render the same extent, which the docstrings say: `util.time.interval/closed-date` keeps a period closed at both ends, and tick puts the end at the following midnight, so 2019-01-01 through 2023-12-31 arrives as `2019-01-01T00:00` to `2024-01-01T00:00` and covers the same days (measured 2026-12-22).
 
 **The vintage question is an Allen relation, and the representation is chosen so a caller can ask it directly.** Whether a boundary vintage is sound for a dataset is not a yes or no: a reference date `during` the period the data describes is a different situation from one that `precedes` it, and both differ from two periods that `overlap`. That is the vocabulary, and `tick.alpha.interval` implements the thirteen relations with `new-interval` taking `LocalDate` endpoints, which is exactly what a period carries.
 
@@ -306,7 +308,7 @@ Argued and rejected:
 - **`clj-http`.** `clj_http/core.clj` hard-calls `(.setRedirectsEnabled true)`, which is the one setting that converts this API's credential error into a JSON parse error. It is the pin in `geo-grid/deps.edn` today, and converting geo-grid removes it.
 - **`tech.ml.dataset` and `tablecloth`.** 34 and 35 distinct transitive artifacts (measured 2026-12-21; tablecloth's current release is 8.024). Disqualifying as a return type. `census.dataset` resolves `tablecloth.api/dataset` from the consumer's own classpath at call time and throws a message naming the coordinate if it is absent; tablecloth appears in a `:dataset` test alias and never in `:deps`.
 - **A shapefile reader and JTS.** Not needed: TIGERweb serves GeoJSON and generalizes server-side, and the library computes with no coordinate.
-- **`com.dcj.util/{config,json,yaml,edn,time}`.** None appear in any namespace. geo-grid pins five of them as SNAPSHOTs, and a published artifact whose closure contains a SNAPSHOT is not installable.
+- **`com.dcj/util-{config,json,yaml,edn,time}`.** None appear in `:deps`. geo-grid pins five of them as SNAPSHOTs under the older `com.dcj.util/<name>` coordinates, and a published artifact whose closure contains a SNAPSHOT is not installable. `census.interval` reads `util-time` from the consumer's own classpath instead, and names it only in the `:test` alias.
 
 Build and test, absent from the published closure and unchanged from the house template: tools.build, `slipset/deps-deploy` 0.2.5, `com.dcj/codox-md` 0.4.0, `com.dcj/build-provenance` 0.2.0 under `:build`; kaocha 1.91.1392 under `:test`; nrepl, cider-nrepl and `com.dcj/clj-doc-browse` under `:nrepl`.
 

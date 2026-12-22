@@ -9,6 +9,16 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
+## [Unreleased]
+
+### Added
+
+- **`census.interval`**, a period as an interval of whichever date library the caller holds: `as-util-interval` and `as-util-day` for [`com.dcj/util-time`](https://clojars.org/com.dcj/util-time), `as-tick-interval` and `as-tick-bounds` for tick. Both are read from the consumer's own classpath and named in neither `:deps`, so the published closure is unchanged; calling an adapter without its library refuses by naming the coordinate to add. This is what makes the vintage question answerable: whether a level's reference date falls inside the period the estimates describe is one of Allen's thirteen relations, and [doc/walkthrough.md](doc/walkthrough.md) works it through.
+
+### Fixed
+
+- **A `:within` that names the level itself says where the code goes.** It was refused with the ambiguity message naming every summary level that level's name carries, which explains the wrong problem and which passing `:census/sumlevel` does not solve. A specific code is now pointed at `:census/for` and a wildcard at dropping the key.
+
 ## [0.2.1] - 2026-12-22
 
 ### Added

@@ -190,6 +190,23 @@ The Data API serves no geometry, but `geoinfo` serves land and water area and an
 
 Areas are square meters. Joining those to a population estimate on `GEOID` gives density without a polygon.
 
+### Asking whether a boundary vintage fits the data
+
+A period is a pair of `java.time.LocalDate`s, so the question of whether a level's reference date falls inside the period the data describes is an Allen relation that a library you already hold can answer. `census.interval` hands both sides over, reading that library from your own classpath and depending on neither:
+
+```clojure
+(require '[census.interval :as ci]
+         '[util.time.interval :as ti])     ;; com.dcj/util-time, yours not ours
+
+(let [r (d/fetch api acs5 {:level :tract :within {:state "06" :county "075"}
+                           :variables ["NAME"]})]
+  (ti/relation (ci/as-util-day (:census/reference-date (:census/level r)))
+               (ci/as-util-interval (:census/period r))))
+;; => :during
+```
+
+`as-tick-interval` and `as-tick-bounds` are the same thing for tick. Neither library is in this one's dependencies, and calling an adapter without its library refuses by naming the coordinate to add.
+
 ## What is in it
 
 | namespace | holds |
@@ -202,6 +219,7 @@ Areas are square meters. Joining those to a population estimate on `GEOID` gives
 | `census.schema` | the Malli schemas, including the per-level `:within` schema built from `geography.json` |
 | `census.coerce` | sentinel-aware coercion and estimate/margin pairing, as transducers |
 | `census.cache` | the three-state metadata cache |
+| `census.interval` | a period as a `com.dcj/util-time` or tick interval, read from your own classpath |
 
 [doc/walkthrough.md](doc/walkthrough.md) drills from a vintage down to every tract in the nine Bay Area counties, through the sentinels, `geoinfo`, the chunked reducible and `datafy`/`nav`, with every value as the API returned it.
 
