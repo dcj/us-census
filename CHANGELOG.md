@@ -7,7 +7,11 @@ SPDX-License-Identifier: MIT
 
 Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project is pre-1.0, so a minor bump is the strongest compatibility signal available and is used for breaking changes.
 
-Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
+## [Unreleased]
+
+### Fixed
+
+- **A fourth relationship file is ISO-8859-1.** `census.relationship`'s docstrings named three files under `rel/` as needing `:encoding`; probing the `ua_*_rel_10` family found `ua_cbsa_rel_10.txt` as well, which fails a UTF-8 decode on Puerto Rico and Colorado place names, so a caller on the UTF-8 default read mojibake and got no error. `ua_cousub_rel_10` is ASCII, so the family name predicts nothing (measured 2026-12-22). The reader itself is unchanged: `:encoding` already covered it, and now the docstrings and the fixtures do too.
 
 ## [0.7.0] - 2026-12-22
 
@@ -23,7 +27,7 @@ Where an entry states a figure about the Census API or its metadata it carries t
 
 ### Added
 
-- **`census.relationship`**, the files that tie a geography of one vintage to another and a non-nesting level to a parent at all. Almost nothing about them is uniform, so the reader reads each file's own shape: the delimiter comes from the first line, a byte order mark is stripped where there is one, a quoted field carrying a comma stays one field, column names can be supplied for a file whose data starts on line one, and `:encoding` is named for the three under `rel/` that are ISO-8859-1 while the host sends no charset (all measured 2026-12-22). `reducible` reads a line at a time, so a national file is never held.
+- **`census.relationship`**, the files that tie a geography of one vintage to another and a non-nesting level to a parent at all. The reader reads each file's own shape: the delimiter comes from the first line, a byte order mark is stripped where there is one, a quoted field carrying a comma stays one field, column names can be supplied for a file whose data starts on line one, and `:encoding` is named for the files under `rel/` that are ISO-8859-1 while the host sends no charset (all measured 2026-12-22). `reducible` reads a line at a time, so a national file is never held.
 - **The timeseries request kind.** A dataset carrying no vintage requires predicates declared in its own `variables.json`, read rather than assumed: `required` is the String `"true"` and `"default displayed"` is not required, `timeseries/eits/ftd` requires six predicates beside `time`, and every missing one is named in a single refusal where the API names one at a time. The components `time` accepts are the declaration's own: nine datasets accept a quarter as `2024-Q1` and none accepts a day (surveyed 2026-12-22).
 
 ### Fixed
@@ -98,6 +102,7 @@ Where an entry states a figure about the Census API or its metadata it carries t
 - **[doc/design.md](doc/design.md), the specification this is built from**, with every claim about the live API re-measured on 2026-12-21 and the corrections recorded in it.
 - **[doc/sentinels.md](doc/sentinels.md)**, the in-band non-values with the date each was observed.
 
+[Unreleased]: https://github.com/dcj/us-census/compare/v0.7.0...HEAD
 [0.7.0]: https://github.com/dcj/us-census/releases/tag/v0.7.0
 [0.6.0]: https://github.com/dcj/us-census/releases/tag/v0.6.0
 [0.5.0]: https://github.com/dcj/us-census/releases/tag/v0.5.0

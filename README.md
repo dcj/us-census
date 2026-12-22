@@ -216,7 +216,7 @@ Areas are square meters. Joining those to a population estimate on `GEOID` gives
 ;; => "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"g..."
 ```
 
-A layer is named, never numbered: `Census Tracts` is four layers in that one service, and layers sharing a name are scale bands carrying the same geometry for a query. `:max-allowable-offset` is the generalization the server applies, which is what keeps a county's tracts to tens of kilobytes.
+A layer is named, never numbered: `Census Tracts` names several layers in that one service, and layers sharing a name are scale bands carrying the same geometry for a query. `:max-allowable-offset` is the generalization the server applies, which is what keeps a county's tracts to tens of kilobytes.
 
 `attach` joins your rows to those features on the GEOID both carry, and reads no coordinate:
 
@@ -264,7 +264,7 @@ These tie a geography of one vintage to another, and a non-nesting level such as
 (rel/geoid-pairs files ct nil)      ;; the two GEOID columns, as pairs
 ```
 
-`rel/reducible` reads a line at a time, so a national file is never held. Almost nothing about these files is uniform: the delimiter is read from the first line, a byte order mark is stripped where there is one, quoting is honored, and three of them are ISO-8859-1 while the host sends no charset, so `{:encoding "ISO-8859-1"}` is how those are read.
+`rel/reducible` reads a line at a time, so a national file is never held. The reader reads each file's own shape: the delimiter is read from the first line, a byte order mark is stripped where there is one, quoting is honored, and several of them are ISO-8859-1 while the host sends no charset, so `{:encoding "ISO-8859-1"}` is how those are read.
 
 ### From an address or a point to GEOIDs
 
@@ -288,7 +288,7 @@ Those GEOIDs are what `census.data` keys a row by and what `census.geometry` key
 
 A benchmark pins the address ranges and a vintage the geographies, and both come from the service: `(gc/benchmarks geo)` and `(gc/vintages geo "Public_AR_Current")`. More than one benchmark reports `isDefault`, so neither this library nor you should treat the default as one thing.
 
-An address the geocoder matches to nothing is not an error:
+An address the geocoder matches to nothing is a value:
 
 ```clojure
 (gc/address geo "99999 Nowhere Rd, Nowhere, ZZ" q)
@@ -325,7 +325,7 @@ A period is a pair of `java.time.LocalDate`s, so the question of whether a level
 ;; => :during
 ```
 
-`as-tick-interval` and `as-tick-bounds` are the same thing for tick. Neither library is in this one's dependencies, and calling an adapter without its library refuses by naming the coordinate to add.
+`as-tick-interval` and `as-tick-bounds` are the same thing for tick. Both are read from your own classpath, and calling an adapter without its library refuses by naming the coordinate to add.
 
 ## What is in it
 
