@@ -9,7 +9,7 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-22
 
 ### Added
 
@@ -98,6 +98,7 @@ Where an entry states a figure about the Census API or its metadata it carries t
 - **[doc/design.md](doc/design.md), the specification this is built from**, with every claim about the live API re-measured on 2026-12-21 and the corrections recorded in it.
 - **[doc/sentinels.md](doc/sentinels.md)**, the in-band non-values with the date each was observed.
 
+[0.7.0]: https://github.com/dcj/us-census/releases/tag/v0.7.0
 [0.6.0]: https://github.com/dcj/us-census/releases/tag/v0.6.0
 [0.5.0]: https://github.com/dcj/us-census/releases/tag/v0.5.0
 [0.4.0]: https://github.com/dcj/us-census/releases/tag/v0.4.0
