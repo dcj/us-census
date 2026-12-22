@@ -162,6 +162,16 @@ A geography the vintage does not carry answers `:no-rows`, which is a value rath
 ;; => 39538223
 ```
 
+`:chunk-by` names a parent level to split a deep query on, and the reducible then issues one request per chunk and hands each chunk's rows over as it arrives, holding one at a time. A parent named as `"*"` is every one of them, which is how a statewide block group query is reached:
+
+```clojure
+(d/rows api pl {:level :block-group :within {:state "10" :county "*" :tract "*"}
+                :variables ["P1_001N"] :chunk-by :county})
+;; => 706 rows, one request per county
+```
+
+A step function that stops reaching for rows stops the requests too, so `(take 1)` over a split query sends one chunk. `fetch` is the single-request case and refuses `:chunk-by`.
+
 Each row carries `datafy` and `nav` as metadata, so a component column navigates to its level entry, a variable column to its definition, and `GEOID` to its parsed components. A caller who never navigates fetches nothing extra.
 
 ## What is in it

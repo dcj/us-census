@@ -74,16 +74,20 @@ A data response is an array of arrays of JSON strings with its column names in r
 
 **`census.data/reducible` returns an `IReduceInit`, and it is the primitive the others are built from.** `rows` realizes it into a vector; `fetch` is the single-request case. Building the eager path first and adding the lazy one later gets the dependency backwards, because the eager path then owns the chunking and the lazy one has to grow a second copy of it.
 
-A reducible is the right primitive because a real request is already several: the 50-variable cap splits a wide query, and a wide geography splits a deep one. `reduce` over a source that issues requests as it goes composes with `transduce` and `into` and supports a fold that never holds the rows at all. Verified 2026-12-21 against an `IReduceInit` over three rows: `transduce`, `into` with an xform, and a counting fold all behave.
+A reducible is the right primitive because a real request is already several: the 50-variable cap splits a wide query, and `:chunk-by` splits a deep one. `reduce` over a source that issues requests as it goes composes with `transduce` and `into` and supports a fold that never holds the rows at all. Verified 2026-12-21 against an `IReduceInit` over three rows: `transduce`, `into` with an xform, and a counting fold all behave.
+
+**Splitting a deep geography is the caller's to ask for, and `:chunk-by` names the parent to split on.** The API answers a statewide tract query in one request, and a library that turned it into fifty-eight would be slower at the thing the caller asked for; nothing in the API says in advance which queries are too big. So the split is a request key rather than a policy, and the unit it streams is the geography chunk. A parent named as `"*"` is every one of them and splits; a parent pinned to a code is one chunk.
 
 ```clojure
-;; every tract in the state, coerced and summed, holding one chunk at a time
+;; every tract in the state, coerced and summed, holding one county at a time
 (transduce (comp (census.coerce/numeric ["P1_001N"])
                  (map #(get % "P1_001N")))
            (completing +) 0
            (d/reducible pl {:level :tract :within {:state "06"}
-                            :variables ["P1_001N"]}))
+                            :variables ["P1_001N"] :chunk-by :county}))
 ```
+
+Measured 2026-12-21 over 600,000 rows with a counting fold: 30 MB held and released per chunk under `:chunk-by`, against 343 MB held for the whole fold without it, already at the first row. Early termination reaches the requests: `(take 1)` over California tracts split by county sends one county request. The variable chunks of one geography chunk are still fetched and stitched before that chunk's rows are emitted, because a straddling `get` list carries the same geographies in both chunks.
 
 **Chunking joins on the columns the server added.** The cap is 50 variables and `for` and `in` do not count against it, so the chunk size is 50 flat. Each chunk is stitched to the next on the columns present in that chunk's header and absent from that chunk's `get` list, which is the only way to identify them and which is also correct under `ucgid`, where the single added column is `ucgid` and there are no components at all. A positional recombination is censusapi #82, where `B01001H_007E` came back as 141 against a true 15: a wrong number, not a crash. The test asserts a straddling list against single-chunk fetches of the same variables rather than pinning a literal.
 

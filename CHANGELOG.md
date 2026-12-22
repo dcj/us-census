@@ -9,6 +9,16 @@ Notable changes to [`com.dcj/us-census`](https://clojars.org/com.dcj/us-census).
 
 Where an entry states a figure about the Census API or its metadata it carries the date it was measured, because none of those documents has a published schema and all of them change.
 
+## [Unreleased]
+
+### Added
+
+- **`:chunk-by` splits a deep geography**, naming a parent level, and `census.data/reducible` then issues one request per chunk and hands each chunk's rows over as it arrives. A parent named as `"*"` is every one of them, which is how a statewide block group query is reached. Measured 2026-12-21 over 600,000 rows with a counting fold: 30 MB held and released per chunk, against 343 MB held for the whole fold without it.
+
+### Fixed
+
+- **`census.data/reducible` issues requests as it goes.** It executed the whole query and stitched it into a realized vector before reducing over it, so a fold held every row from its first step, which `doc/design.md` section 3 says it does not.
+
 ## [0.1.1] - 2026-12-21
 
 ### Fixed
